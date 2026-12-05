@@ -1,6 +1,7 @@
-// The bar along the top, in islands: workspaces and the focused window's title on the left, the
-// 24-hour clock in the middle, and on the right the system tray (Tailscale, network,
-// Bluetooth, Solaar), sound, brightness and the battery with its percentage.
+// The bar along the top, in islands: workspaces and the actions on the left (do not
+// disturb, the night light, the notification list and staying awake), the 24-hour clock in
+// the middle, and on the right the system tray (Tailscale, network, Bluetooth, Solaar),
+// sound, brightness and the battery with its percentage.
 {
   "layer": "top",
   "position": "top",
@@ -11,7 +12,7 @@
   "margin-left": 10,
   "margin-right": 10,
 
-  "modules-left": ["hyprland/workspaces", "hyprland/window"],
+  "modules-left": ["hyprland/workspaces", "group/actions"],
   "modules-center": ["clock"],
   "modules-right": ["tray", "pulseaudio", "backlight", "power-profiles-daemon", "battery"],
 
@@ -20,9 +21,54 @@
     "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
-  "hyprland/window": {
-    "max-length": 60,
-    "separate-outputs": true
+  // Each lights up blue while it's on.
+  "group/actions": {
+    "orientation": "inherit",
+    "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "idle_inhibitor"]
+  },
+  // swaync's state, which it sends whenever it changes: dnd- in front while do not disturb
+  // is on, and -notification at the end while there's any to read.
+  "custom/dnd": {
+    "exec": "swaync-client --subscribe-waybar",
+    "return-type": "json",
+    "format": "{icon}",
+    "format-icons": { "default": "󰽥" },
+    "tooltip": false,
+    "on-click": "swaync-client --toggle-dnd --skip-wait"
+  },
+  // hyprsunset, through the nightlight script, which signals 8 when it changes.
+  "custom/nightlight": {
+    "exec": "$HOME/.local/bin/nightlight",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 8,
+    "format": "{icon}",
+    "format-icons": { "default": "󰖚" },
+    "on-click": "$HOME/.local/bin/nightlight toggle"
+  },
+  // The notification list, sliding in from the right as on macOS (also Super+N). The bell
+  // gets a dot while there's any to read.
+  "custom/notifications": {
+    "exec": "swaync-client --subscribe-waybar",
+    "return-type": "json",
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "󱅫",
+      "dnd-notification": "󱅫",
+      "inhibited-notification": "󱅫",
+      "dnd-inhibited-notification": "󱅫",
+      "default": "󰂚"
+    },
+    "tooltip": false,
+    "on-click": "swaync-client --toggle-panel --skip-wait"
+  },
+  // The coffee cup keeps the screens from locking or turning off while it's full, which
+  // hypridle honours.
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": { "activated": "󰅶", "deactivated": "󰛊" },
+    "tooltip-format-activated": "Staying awake",
+    "tooltip-format-deactivated": "Locks after 5 minutes idle"
   },
   "clock": {
     "format": "{:%a %b %d  %H:%M}",

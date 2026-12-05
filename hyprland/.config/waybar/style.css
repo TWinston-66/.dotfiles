@@ -1,6 +1,6 @@
 /* Gruvbox Material, in the Symbols Nerd Font upstream.sh installs for icons. Islands: each
    group floats in its own rounded box over the wallpaper; the clock has a yellow outline, and
-   the focused workspace is blue. */
+   the focused workspace and the actions that are on are blue. */
 * {
   font-family: "Noto Sans", "Symbols Nerd Font";
   font-size: 16px; /* fuzzel's 12 pt */
@@ -13,7 +13,7 @@ window#waybar {
 }
 
 #workspaces,
-#window,
+#actions,
 #clock,
 #tray,
 #pulseaudio,
@@ -24,12 +24,6 @@ window#waybar {
   background: #32302f;
   border: 1px solid #45403d;
   border-radius: 10px;
-}
-
-/* No empty island when no window has focus. */
-window#waybar.empty #window {
-  background: transparent;
-  border: none;
 }
 
 #workspaces {
@@ -51,6 +45,28 @@ window#waybar.empty #window {
 #workspaces button.urgent {
   color: #282828;
   background: #ea6962;
+}
+
+#actions {
+  padding: 0 4px;
+}
+
+#custom-dnd,
+#custom-nightlight,
+#custom-notifications,
+#idle_inhibitor {
+  padding: 0 8px;
+  color: #a89984;
+}
+
+#custom-dnd.dnd-none,
+#custom-dnd.dnd-notification,
+#custom-dnd.dnd-inhibited-none,
+#custom-dnd.dnd-inhibited-notification,
+#custom-nightlight.on,
+#custom-notifications.cc-open,
+#idle_inhibitor.activated {
+  color: #7daea3;
 }
 
 #clock {

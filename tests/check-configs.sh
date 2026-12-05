@@ -17,7 +17,7 @@ if [ "${1:-}" = --rebuild ] || ! podman image exists "$IMAGE"; then
   if ! podman build -t "$IMAGE" - >"$log" 2>&1 <<CONTAINERFILE
 FROM registry.fedoraproject.org/fedora:$FEDORA
 RUN dnf install -y dnf5-plugins && dnf copr enable -y $COPR && \
-    dnf install -y hyprland hypridle hyprlock hyprpaper mako fuzzel ShellCheck lua jq && dnf clean all
+    dnf install -y hyprland hypridle hyprlock hyprpaper fuzzel ShellCheck lua jq && dnf clean all
 CONTAINERFILE
   then
     tail -n 30 "$log"
@@ -34,7 +34,7 @@ fails=0
 result() { if [ "$1" -eq 0 ]; then echo "PASS  $2"; else echo "FAIL  $2"; fails=$((fails + 1)); fi; }
 
 # SC2034: variables set in lib/ and read in dotfiles.sh, which ShellCheck sees one file at a time.
-shellcheck -x -s bash -S warning -e SC2034 dotfiles.sh bootstrap.sh lib/*.sh tests/*.sh hyprland/.local/bin/screenshot
+shellcheck -x -s bash -S warning -e SC2034 dotfiles.sh bootstrap.sh lib/*.sh tests/*.sh hyprland/.local/bin/*
 result $? "ShellCheck"
 
 luac -p hyprland/.config/hypr/hyprland.lua
@@ -59,10 +59,8 @@ for prog in hypridle hyprlock hyprpaper; do
   result $? "$prog accepts $prog.conf"
   grep -A3 "Config has errors" <<<"$out" || true
 done
-out="$(timeout 5 mako 2>&1)"
-! grep -q "Failed to parse" <<<"$out"
-result $? "mako accepts its config"
-grep "config" <<<"$out" || true
+jq -e . hyprland/.config/swaync/config.json >/dev/null
+result $? "swaync's config is valid JSON"
 
 [ "$fails" -eq 0 ] && echo "ALL PASSED" || echo "$fails FAILED"
 exit "$fails"

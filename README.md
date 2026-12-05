@@ -27,7 +27,7 @@
 
 Everything that takes colours wears Gruvbox Material with a blue accent: Ghostty, tmux,
 the prompt, fzf, syntax highlighting, delta, bat, lazygit, btop, Zed, the macOS accent,
-KDE Plasma, and on Hyprland its borders, Waybar, mako, fuzzel, hyprlock and Qt apps.
+KDE Plasma, and on Hyprland its borders, Waybar, notifications, fuzzel, hyprlock and Qt apps.
 fastfetch takes Ghostty's palette, so it matches without a config.
 
 Runs on Apple Silicon Macs and on Fedora (x86 or Asahi) with KDE Plasma or Hyprland.
@@ -60,7 +60,7 @@ default; `DOTFILES_DESKTOP=kde` or `hyprland` answers ahead). Fedora KDE is the 
 point, and either way can be switched back.
 
 0. For Hyprland, installs it from COPR `nett00n/hyprland` with `packages/fedora-hyprland.txt`
-   (Waybar, mako, fuzzel, hyprlock, hypridle and the rest), and greetd with tuigreet as
+   (Waybar, SwayNotificationCenter, fuzzel, hyprlock, hypridle and the rest), and greetd with tuigreet as
    the login screen. Plasma is removed during the next boot, as dnf's offline transaction,
    keeping what `packages/fedora.txt` and `packages/fedora-kde-keep.txt` name (Dolphin,
    Okular, fonts, Xwayland and a few services). Choosing KDE again reinstalls its groups
@@ -88,6 +88,9 @@ point, and either way can be switched back.
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
    screenshot of a region, marked up in Satty, Super+L to lock, Super+Ctrl+arrows to
    resize and Super+Ctrl+R to even it out again, and Super+M asks before logging out.
+   Beside the workspaces, Waybar has buttons for do not disturb, the night light
+   (hyprsunset), the notification list, which slides in from the right as on macOS (also
+   Super+N), and a coffee cup that keeps the screens from locking or turning off.
 
 ## Configs
 
@@ -96,10 +99,11 @@ and zsh, each a Stow package laid out like `$HOME`. The `macos` and `fedora` pac
 hold the few files that differ by OS (Ghostty's keys, the LaTeX viewer, KDE's colour
 scheme), and only the current OS's is linked. The `asahi` package, linked on Fedora Asahi
 alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, the `kde` or
-`hyprland` package of the chosen desktop is linked too (Hyprland's config, Waybar, mako,
-fuzzel, hyprlock, hypridle, hyprpaper and its wallpaper, and the screenshot and logout
-scripts). Rectangle's config is copied in rather than linked, since Rectangle imports and
-renames its file; KDE's settings are written with `kwriteconfig6` for the same reason.
+`hyprland` package of the chosen desktop is linked too (Hyprland's config, Waybar, swaync,
+fuzzel, hyprlock, hypridle, hyprpaper and its wallpaper, and the screenshot, logout and
+night light scripts). Rectangle's config is copied in rather than linked, since Rectangle
+imports and renames its file; KDE's settings are written with `kwriteconfig6` for the same
+reason.
 
 ## Update
 
@@ -112,7 +116,7 @@ Bumping `VERSION` on `main` publishes a GitHub release.
 ## Test
 
 ```sh
-tests/check-configs.sh   # ShellCheck, and Hyprland and its tools (Waybar, fuzzel, mako, hypr*) read their configs
+tests/check-configs.sh   # ShellCheck, and Hyprland and its tools (Waybar, fuzzel, swaync, hypr*) read their configs
 tests/stow.sh            # links come and go with the desktop, in a throwaway HOME
 tests/desktop-switch.sh  # KDE to Hyprland and back, in a Fedora KDE container
 ```

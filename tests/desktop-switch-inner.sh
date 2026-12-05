@@ -106,7 +106,7 @@ switch_to kde
 dnf_remove "$DOTFILES_DIR/packages/fedora-remove.txt"
 check "Plasma installed" 'installed plasma-workspace plasma-desktop kwin plasma-login-manager'
 check "now KDE" '[ "$(current_desktop)" = kde ]'
-check "Hyprland and its own tools removed" 'none_installed hyprland hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland waybar mako fuzzel qt6ct'
+check "Hyprland and its own tools removed" 'none_installed hyprland hyprlock hypridle hyprpolkitagent xdg-desktop-portal-hyprland waybar SwayNotificationCenter fuzzel qt6ct'
 echo "-- left from fedora-hyprland.txt: $(rpm -qa --qf '%{NAME}\n' | grep -Fx -f <(list fedora-hyprland.txt) | sort | tr '\n' ' ')"
 check "what's left of it, KDE needs, and none of it marked as installed on purpose" \
   '[ -z "$(dnf repoquery --installed --qf "%{name} %{reason}\n" $(list fedora-hyprland.txt) 2>/dev/null | grep " User$")" ]'

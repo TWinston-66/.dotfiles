@@ -1,0 +1,34 @@
+/* Gruvbox Material over swaync's own stylesheet, which it loads before this one, so only
+   its colours change: dark cards with a grey outline, cream text and the blue accent, as in
+   Waybar, and a red outline on critical ones. */
+
+:root {
+  --noti-border-color: #45403d;
+  --noti-bg: 50, 48, 47;
+  --noti-bg-alpha: 1;
+  --noti-bg-darker: #282828;
+  --noti-bg-hover: #3c3836;
+  --noti-bg-focus: rgba(69, 64, 61, 0.6);
+  --noti-close-bg: #45403d;
+  --noti-close-bg-hover: #5a524c;
+  --text-color: #d4be98;
+  --text-color-disabled: #7c6f64;
+  --bg-selected: #7daea3;
+  --border-radius: 10px;
+  --font-size-body: 14px;
+  --font-size-summary: 15px;
+}
+
+* {
+  font-family: "Noto Sans";
+}
+
+/* Opaque, as the variable alone left it see-through. */
+.control-center {
+  background: #282828;
+  border: 1px solid #45403d;
+}
+
+.notification-row .notification-background .notification.critical {
+  border-color: #ea6962;
+}

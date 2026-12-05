@@ -52,7 +52,7 @@ hl.on("hyprland.start", function ()
         .. " && systemctl --user start hyprpolkitagent")
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("waybar")
-    hl.exec_cmd("mako")
+    hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("blueman-applet")
@@ -309,9 +309,11 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 -------------------
 
 -- What the defaults leave out: Print screenshots a region into Satty, to mark up and copy,
--- save to ~/Documents/Screenshots or both; Super+L locks.
+-- save to ~/Documents/Screenshots or both; Super+L locks; Super+N opens the notification
+-- list, as the bell in Waybar does.
 hl.bind("Print",           hl.dsp.exec_cmd("$HOME/.local/bin/screenshot"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client --toggle-panel --skip-wait"))
 
 
 --------------------------------

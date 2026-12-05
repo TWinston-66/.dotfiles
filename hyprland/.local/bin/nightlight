@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+
+# The night light: hyprsunset warms the screens while it runs, and they go back to normal
+# when it stops. `nightlight toggle` starts or stops it; either way, the state is printed
+# as JSON for Waybar's night light button, which is told to read it again.
+
+set -euo pipefail
+
+TEMPERATURE=4000
+
+if [ "${1:-}" = toggle ]; then
+  if pkill -x hyprsunset; then
+    # Gone before Waybar looks, so the button doesn't still show it on.
+    for _ in 1 2 3 4 5 6 7 8 9 10; do pgrep -x hyprsunset >/dev/null || break; sleep 0.1; done
+  else
+    setsid -f hyprsunset --temperature "$TEMPERATURE" >/dev/null 2>&1
+  fi
+  pkill -RTMIN+8 -x waybar || true
+  exit 0
+fi
+
+if pgrep -x hyprsunset >/dev/null; then
+  printf '{"alt": "on", "class": "on", "tooltip": "Night light on (%sK)"}\n' "$TEMPERATURE"
+else
+  printf '{"alt": "off", "class": "off", "tooltip": "Night light off"}\n'
+fi
