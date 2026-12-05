@@ -35,7 +35,9 @@ alias ls='eza --icons -a --group-directories-first'
 alias ll='eza -la --icons --git --header --group-directories-first'
 alias tree='eza --tree --icons --git-ignore'
 alias cat='bat --style=plain --paging=never'
-alias cd='z'
+# Not for Claude Code: its shell keeps the alias but not zoxide's chpwd hook, so every cd
+# made zoxide warn that it was set up wrong.
+[[ -n $CLAUDECODE ]] || alias cd='z'
 alias where='fd'
 alias lookf='rg'
 
