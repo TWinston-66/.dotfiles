@@ -29,7 +29,7 @@ Everything that takes colours wears Gruvbox Material with a blue accent: Ghostty
 the prompt, fzf, syntax highlighting, delta, bat, lazygit, btop, Zed, the macOS accent
 and KDE Plasma. fastfetch takes Ghostty's palette, so it matches without a config.
 
-Runs on Apple Silicon Macs and on Fedora with KDE Plasma.
+Runs on Apple Silicon Macs and on Fedora (x86 or Asahi) with KDE Plasma or Hyprland.
 
 ## Install
 
@@ -52,8 +52,18 @@ This clones the repo to `~/.dotfiles` (override with `DOTFILES_DIR`) and runs
 4. Sets zsh as the login shell.
 5. Applies system defaults, the display layout and Touch ID for `sudo`.
 
-**On Fedora (KDE Plasma)**
+**On Fedora**
 
+It first asks which desktop to use, KDE Plasma or Hyprland (the current one is the
+default; `DOTFILES_DESKTOP=kde` or `hyprland` answers ahead). Fedora KDE is the starting
+point, and either way can be switched back.
+
+0. For Hyprland, installs it from COPR `nett00n/hyprland` with `packages/fedora-hyprland.txt`
+   (Waybar, mako, fuzzel, hyprlock, hypridle and the rest), and greetd with tuigreet as
+   the login screen. Plasma is removed during the next boot, as dnf's offline transaction,
+   keeping what `packages/fedora.txt` and `packages/fedora-kde-keep.txt` name (Dolphin,
+   Okular, fonts, Xwayland and a few services). Choosing KDE again reinstalls its groups
+   and removes Hyprland's packages, leaving greetd installed but disabled.
 1. Upgrades the system with dnf and Flatpak, installs `packages/fedora.txt` with dnf
    (Ghostty and gping from COPR) and `packages/flathub.txt` from Flathub, removes the Fedora KDE apps in
    `packages/fedora-remove.txt` (KDE PIM, games, chat, remote desktop and a few
@@ -64,10 +74,14 @@ This clones the repo to `~/.dotfiles` (override with `DOTFILES_DIR`) and runs
 3. Installs the udev rule that lets Chromium reach the keyboard for VIA.
 4. Copies the SSH key from the drive labelled `DB`, if it's plugged in, links the configs
    with Stow, installs tmux's plugins and sets zsh as the login shell.
-5. Applies KDE settings: the Gruvbox Material colours and icons, the 4K external at 60 Hz
+5. On KDE, applies its settings: the Gruvbox Material colours and icons, the 4K external at 60 Hz
    and 1.25 scale, key repeat, natural scrolling, no hot corner, Meta+Up to maximize,
    Dolphin, Spectacle, a 24-hour clock, the panel's Fedora launcher icon, pinned apps,
    Solaar and the battery percentage, Ghostty as the terminal and Okular's jump back to Zed.
+   On Hyprland, sets the Gruvbox theme for GTK and Qt apps (through qt6ct), the same
+   Dolphin, Ghostty and Okular settings, and checks `hyprland.lua` with Hyprland itself.
+   Its keybindings are Hyprland's defaults, plus Print and Shift+Print for screenshots
+   and Super+L to lock.
 
 ## Configs
 
@@ -75,7 +89,9 @@ bat, btop, ghostty, git, gitmux, lazygit, pi, sesh, ssh, starship, tealdeer, tmu
 and zsh, each a Stow package laid out like `$HOME`. The `macos` and `fedora` packages
 hold the few files that differ by OS (Ghostty's keys, the LaTeX viewer, KDE's colour
 scheme), and only the current OS's is linked. The `asahi` package, linked on Fedora Asahi
-alone, holds Ghostty's smaller font size for the MacBook's panel. Rectangle's config is copied in rather than
+alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, the `kde` or
+`hyprland` package of the chosen desktop is linked too (Hyprland's config, Waybar, mako,
+fuzzel, hyprlock). Rectangle's config is copied in rather than
 linked, since Rectangle imports and renames its file; KDE's settings are written with
 `kwriteconfig6` for the same reason.
 
@@ -86,6 +102,17 @@ linked, since Rectangle imports and renames its file; KDE's settings are written
 ```
 
 Bumping `VERSION` on `main` publishes a GitHub release.
+
+## Test
+
+```sh
+tests/check-configs.sh   # ShellCheck, and Hyprland, hypridle, hyprlock, mako and fuzzel read their configs
+tests/stow.sh            # links come and go with the desktop, in a throwaway HOME
+tests/desktop-switch.sh  # KDE to Hyprland and back, in a Fedora KDE container
+```
+
+The first and last run in rootless podman containers, built on first use (`--rebuild`
+builds them again), and change nothing on the machine.
 
 ## License
 

@@ -1,0 +1,27 @@
+# What removing KDE would also take, wanted on Hyprland too. Marked as installed on purpose
+# before KDE goes, so dnf keeps them, along with everything in fedora.txt (Okular is in the
+# KDE groups).
+
+# KDE apps kept as the desktop's own
+dolphin # Hyprland's file manager, as Super+E
+ark
+gwenview
+kcalc
+
+# Plasma's packages pull these in, but anything Qt or X11 needs them
+qt6-qtwayland
+xorg-x11-server-Xwayland
+plasma-breeze # Breeze, the Qt style qt6ct uses
+breeze-cursor-theme
+google-noto-sans-fonts
+google-noto-serif-fonts
+google-noto-sans-mono-fonts
+
+# System services Plasma pulled in
+tuned # power profiles (powerprofilesctl)
+tuned-ppd
+thermald # Intel thermal management
+udisks2 # mounting drives, for Dolphin
+pinentry-qt # GnuPG's passphrase prompt
+toolbox
+fedora-flathub-remote

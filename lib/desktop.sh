@@ -1,0 +1,256 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+# Fedora's desktop, KDE Plasma or Hyprland, and the switch between them. Fedora KDE is what
+# a machine starts as; choosing Hyprland installs it and removes Plasma at the next boot,
+# and choosing KDE again puts Plasma back and removes Hyprland.
+
+HYPRLAND_COPR=nett00n/hyprland
+DNF_OFFLINE_STATE=/usr/lib/sysimage/libdnf5/offline/offline-transaction-state.toml
+
+has_tty() { { : </dev/tty; } 2>/dev/null; }
+
+# The desktop this machine has now: Hyprland once Plasma has gone, KDE otherwise.
+current_desktop() {
+  if rpm -q hyprland >/dev/null 2>&1 && ! rpm -q plasma-workspace >/dev/null 2>&1; then
+    echo hyprland
+  else
+    echo kde
+  fi
+}
+
+# Sets DOTFILES_DESKTOP to kde or hyprland: from the variable if it's set already, otherwise
+# asked on the terminal (on /dev/tty, since bootstrap.sh's stdin is curl's pipe), with the
+# current desktop first. Without a terminal, the current desktop stays.
+choose_desktop() {
+  local current choice
+  current="$(current_desktop)"
+
+  if [ -n "${DOTFILES_DESKTOP:-}" ]; then
+    case "$DOTFILES_DESKTOP" in
+    kde | hyprland) ;;
+    *)
+      echo "DOTFILES_DESKTOP must be kde or hyprland, not $DOTFILES_DESKTOP" >&2
+      exit 1
+      ;;
+    esac
+  elif ! has_tty; then
+    DOTFILES_DESKTOP="$current"
+  elif has_gum; then
+    local kde="KDE Plasma" hypr="Hyprland"
+    if [ "$current" = hyprland ]; then
+      choice="$(gum choose --header "Desktop (now $hypr)" "$hypr" "$kde" </dev/tty)"
+    else
+      choice="$(gum choose --header "Desktop (now $kde)" "$kde" "$hypr" </dev/tty)"
+    fi
+    discard_terminal_replies
+    case "$choice" in "$hypr") DOTFILES_DESKTOP=hyprland ;; *) DOTFILES_DESKTOP=kde ;; esac
+  else
+    # gum comes with fedora.txt, so a fresh machine asks without it.
+    echo "Desktop: 1) KDE Plasma  2) Hyprland  (now $current; Enter keeps it)"
+    read -r -p "> " choice </dev/tty
+    case "$choice" in
+    1) DOTFILES_DESKTOP=kde ;;
+    2) DOTFILES_DESKTOP=hyprland ;;
+    *) DOTFILES_DESKTOP="$current" ;;
+    esac
+  fi
+  export DOTFILES_DESKTOP
+  log_info "Desktop: $DOTFILES_DESKTOP"
+}
+
+# Installs the chosen desktop and removes the other, when they differ from what's here.
+# Runs before fedora-remove.txt, so the KDE apps it names stay gone after Plasma is put back.
+# DESKTOP_REBOOT is set to "offline" when the switch finishes in dnf's offline reboot, or
+# to "plain" when an ordinary reboot does.
+desktop_switch() {
+  case "$DOTFILES_DESKTOP" in
+  hyprland)
+    enable_copr "$HYPRLAND_COPR"
+    dnf_install "$DOTFILES_DIR/packages/fedora-hyprland.txt"
+    greetd_setup
+    if [ -e "$DNF_OFFLINE_STATE" ]; then
+      log_info "A stored offline transaction (KDE's removal, if this setup stored it) waits for a reboot"
+      DESKTOP_REBOOT=offline
+    elif rpm -q plasma-workspace >/dev/null 2>&1; then
+      if kde_remove; then
+        greeter_use greetd
+        DESKTOP_REBOOT=offline
+      else
+        log_err "KDE's removal wasn't stored; Plasma stays, and the next run asks again"
+      fi
+    fi
+    ;;
+  kde)
+    # KDE's removal, stored by an earlier run for a reboot that hasn't happened yet.
+    if [ -e "$DNF_OFFLINE_STATE" ] && rpm -q plasma-workspace >/dev/null 2>&1; then
+      log_step "Dropping the stored offline transaction, which would remove KDE"
+      sudo dnf offline clean
+    fi
+    if rpm -q hyprland >/dev/null 2>&1; then
+      kde_restore
+      greeter_use plasmalogin
+      hyprland_remove
+      DESKTOP_REBOOT=plain
+    fi
+    ;;
+  esac
+}
+
+# Runs dnf so it lists its transaction and asks first, on the terminal, or answers yes
+# when there's no one at one.
+dnf_ask() {
+  if has_tty; then
+    sudo dnf "$@" </dev/tty
+  else
+    sudo dnf -y "$@"
+  fi
+}
+
+# Plasma goes in dnf's offline transaction, at the next boot, since removing its login
+# manager stops it, and with it the session this runs in.
+# Fedora KDE's identity package protects plasma-desktop from removal, so first it's swapped
+# for the basic identity, found by the protecting package's name (Fedora's is
+# fedora-release-identity-kde-desktop; Asahi has its own). Then everything the setup keeps
+# is marked as installed on purpose, so dnf leaves it, and the KDE groups and Plasma's core
+# are stored to go, with whatever only they needed. Fails, having stored nothing, when dnf
+# was told no.
+kde_remove() {
+  local owner basic pkg name keep=() list
+
+  owner="$(rpm -qf --qf '%{NAME}\n' /etc/dnf/protected.d/plasma-desktop.conf 2>/dev/null || true)"
+  if [ -n "$owner" ]; then
+    basic="${owner%identity-*}identity-basic"
+    log_step "Swapping $owner for $basic, which leaves Plasma removable"
+    sudo dnf swap -y "$owner" "$basic" || return 1
+  fi
+
+  for list in fedora.txt fedora-kde-keep.txt fedora-hyprland.txt; do
+    while IFS= read -r pkg || [ -n "$pkg" ]; do
+      pkg="${pkg%%#*}"
+      pkg="${pkg//[[:space:]]/}"
+      [ -n "$pkg" ] || continue
+      # By what packages provide, as dnf_install installs them (nodejs is nodejs22).
+      if name="$(rpm -q --whatprovides --qf '%{NAME}\n' "$pkg" 2>/dev/null)"; then
+        keep+=("${name%%$'\n'*}")
+      fi
+    done <"$DOTFILES_DIR/packages/$list"
+  done
+  log_step "Marking what the setup keeps as installed on purpose"
+  local out
+  if ! out="$(sudo dnf mark user -y "${keep[@]}" 2>&1)"; then
+    echo "$out" >&2
+    return 1
+  fi
+
+  log_step "Storing KDE Plasma's removal for the next boot"
+  dnf_ask remove --offline @kde-desktop @kde-apps @kde-media @kde-pim \
+    plasma-workspace plasma-desktop kwin plasma-login-manager kscreenlocker kf6-baloo-file
+}
+
+# Plasma back, through the KDE groups (not KDE PIM, which fedora-remove.txt removes anyway),
+# with the KDE identity package back in place of the basic one.
+kde_restore() {
+  local basic prefix identity=""
+
+  basic="$(rpm -qa --qf '%{NAME}\n' '*-release-identity-basic' | head -n 1)"
+  if [ -n "$basic" ]; then
+    prefix="${basic%basic}"
+    for identity in "${prefix}kde-desktop" "${prefix}kde"; do
+      dnf repoquery -q --qf '%{name}\n' "$identity" 2>/dev/null | grep -qx "$identity" && break
+      identity=""
+    done
+  fi
+  if [ -n "$identity" ]; then
+    log_step "Swapping $basic back for $identity"
+    sudo dnf swap -y "$basic" "$identity"
+  fi
+
+  log_step "Installing KDE Plasma"
+  sudo dnf group install -y kde-desktop kde-apps kde-media
+}
+
+# Hyprland's packages, but not those something else installed requires (KDE's portal needs
+# xdg-desktop-portal-gtk), not counting packages built with them (playerctl-libs needs
+# playerctl): dnf would remove what requires them too. Those are only marked as installed
+# for a dependency, so dnf takes them once nothing needs them. greetd and tuigreet stay
+# installed, only disabled: removing greetd stops it, which would end a session it started.
+hyprland_remove() {
+  local pkg srpm requirer needed pkgs=() remove=() shared=()
+
+  while IFS= read -r pkg || [ -n "$pkg" ]; do
+    pkg="${pkg%%#*}"
+    pkg="${pkg//[[:space:]]/}"
+    [ -n "$pkg" ] || continue
+    rpm -q "$pkg" >/dev/null 2>&1 && pkgs+=("$pkg")
+  done <"$DOTFILES_DIR/packages/fedora-hyprland.txt"
+  [ "${#pkgs[@]}" -gt 0 ] || return 0
+
+  for pkg in "${pkgs[@]}"; do
+    srpm="$(rpm -q --qf '%{SOURCERPM}' "$pkg")"
+    needed=0
+    while IFS=' ' read -r requirer _ && [ -n "$requirer" ]; do
+      if [[ " ${pkgs[*]} " != *" $requirer "* ]] &&
+        [ "$(rpm -q --qf '%{SOURCERPM}' "$requirer")" != "$srpm" ]; then
+        needed=1
+        break
+      fi
+    done < <(dnf repoquery -q --installed --whatrequires "$pkg" --qf '%{name}\n' 2>/dev/null | sort -u)
+    if [ "$needed" -eq 1 ]; then shared+=("$pkg"); else remove+=("$pkg"); fi
+  done
+
+  if [ "${#shared[@]}" -gt 0 ]; then
+    log_info "Keeping ${shared[*]}, which KDE needs too"
+    sudo dnf mark dependency -y "${shared[@]}" >/dev/null 2>&1 || true
+  fi
+  if [ "${#remove[@]}" -gt 0 ]; then
+    log_step "Removing ${remove[*]}"
+    sudo dnf remove -y "${remove[@]}"
+  fi
+}
+
+# The login screen the next boot shows: greetd or plasmalogin. Each is enabled as
+# display-manager.service, so the other is disabled first. Neither is stopped or started,
+# since that would end the running session.
+greeter_use() {
+  local greeter="$1" other
+  case "$greeter" in greetd) other=plasmalogin ;; *) other=greetd ;; esac
+  if systemctl is-enabled --quiet "$greeter" 2>/dev/null; then
+    return
+  fi
+  log_step "Making $greeter the login screen from the next boot"
+  sudo systemctl disable "$other" 2>/dev/null || true
+  sudo systemctl enable "$greeter"
+}
+
+# greetd runs tuigreet, which lists the installed sessions, remembers the last user and
+# their session, and shows the time. --remember keeps them in /var/cache/tuigreet, which
+# greetd's user has to own. Each file is written only when it differs.
+greetd_setup() {
+  local config tmpfile
+  if ! rpm -q greetd tuigreet >/dev/null 2>&1; then
+    log_step "Installing greetd and tuigreet"
+    sudo dnf install -y greetd tuigreet
+  fi
+
+  config="$(cat <<'EOF'
+[terminal]
+vt = 1
+
+[default_session]
+command = "tuigreet --time --asterisks --remember --remember-user-session --sessions /usr/share/wayland-sessions"
+user = "greetd"
+EOF
+)"
+  tmpfile="d /var/cache/tuigreet 0755 greetd greetd -"
+
+  if [ "$(cat /etc/greetd/config.toml 2>/dev/null)" != "$config" ]; then
+    log_step "Setting greetd to run tuigreet"
+    sudo tee /etc/greetd/config.toml >/dev/null <<<"$config"
+  fi
+  if [ "$(cat /etc/tmpfiles.d/tuigreet.conf 2>/dev/null)" != "$tmpfile" ]; then
+    sudo tee /etc/tmpfiles.d/tuigreet.conf >/dev/null <<<"$tmpfile"
+    sudo systemd-tmpfiles --create /etc/tmpfiles.d/tuigreet.conf
+  fi
+}

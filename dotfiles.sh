@@ -7,10 +7,12 @@ export DOTFILES_DIR
 
 source "$DOTFILES_DIR/lib/log.sh"
 source "$DOTFILES_DIR/lib/dnf.sh"
+source "$DOTFILES_DIR/lib/desktop.sh"
 source "$DOTFILES_DIR/lib/flatpak.sh"
 source "$DOTFILES_DIR/lib/kde.sh"
 source "$DOTFILES_DIR/lib/udev.sh"
 source "$DOTFILES_DIR/lib/homebrew.sh"
+source "$DOTFILES_DIR/lib/hyprland.sh"
 source "$DOTFILES_DIR/lib/packages.sh"
 source "$DOTFILES_DIR/lib/shell.sh"
 source "$DOTFILES_DIR/lib/ssh.sh"
@@ -63,10 +65,12 @@ setup_macos() {
 }
 
 setup_fedora() {
+    choose_desktop
     enable_copr atim/gping
     enable_copr scottames/ghostty
     dnf_upgrade
     dnf_install "$DOTFILES_DIR/packages/fedora.txt"
+    desktop_switch
     dnf_remove "$DOTFILES_DIR/packages/fedora-remove.txt"
     enable_service tailscaled
     tailscale_setup
@@ -88,15 +92,33 @@ setup_fedora() {
 
     install_tpm
     set_default_shell
-    kde_setup
+    if [ "$DOTFILES_DESKTOP" = hyprland ]; then
+        hyprland_setup
+    elif [ -n "${DESKTOP_REBOOT:-}" ]; then
+        # Plasma is back, but this runs in Hyprland: its settings wait for a Plasma session.
+        KDE_SETUP_PENDING=1
+    else
+        kde_setup
+    fi
 
     log_title "Done"
     log_ok "Machine configured. Follow steps below."
     log_info "1. Log out and back in for zsh to become your shell"
     log_info "2. Sign in to Tailscale: sudo tailscale up"
-    if [ "${KDE_SETUP_PENDING:-0}" -eq 1 ]; then
-        log_info "3. Reboot, then run ~/.dotfiles/dotfiles.sh again to apply the KDE settings"
-    fi
+    case "${DESKTOP_REBOOT:-}" in
+    offline)
+        log_info "3. Reboot with sudo dnf offline reboot: KDE is removed during it, then"
+        log_info "   tuigreet logs you in to Hyprland"
+        ;;
+    plain)
+        log_info "3. Reboot into KDE, then run ~/.dotfiles/dotfiles.sh again to apply its settings"
+        ;;
+    *)
+        if [ "${KDE_SETUP_PENDING:-0}" -eq 1 ]; then
+            log_info "3. Reboot, then run ~/.dotfiles/dotfiles.sh again to apply the KDE settings"
+        fi
+        ;;
+    esac
 }
 
 install_xcode_clt() {

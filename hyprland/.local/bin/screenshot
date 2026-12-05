@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+
+# A PNG of a region picked with the mouse (region) or of every screen (screen), saved to
+# ~/Documents/Screenshots with a name like macOS's "shot <date> at <time>", as Spectacle's
+# on KDE, and copied to the clipboard. Hyprland's Print and Shift+Print run it.
+
+set -euo pipefail
+
+dir="$HOME/Documents/Screenshots"
+file="$dir/shot $(date '+%Y-%m-%d at %H.%M.%S').png"
+mkdir -p "$dir"
+
+case "${1:-region}" in
+region)
+  # Escape in slurp cancels, which leaves nothing to save.
+  geometry="$(slurp)" || exit 0
+  grim -g "$geometry" "$file"
+  ;;
+screen) grim "$file" ;;
+*)
+  echo "usage: screenshot [region|screen]" >&2
+  exit 2
+  ;;
+esac
+
+wl-copy --type image/png <"$file"
+notify-send --icon "$file" "Screenshot saved" "${file#"$HOME"/}" || true

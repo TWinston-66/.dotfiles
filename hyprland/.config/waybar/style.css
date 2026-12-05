@@ -1,0 +1,59 @@
+/* Gruvbox Material, blue accent, in the Symbols Nerd Font upstream.sh installs for icons. */
+* {
+  font-family: "Noto Sans", "Symbols Nerd Font";
+  font-size: 13px;
+  min-height: 0;
+}
+
+window#waybar {
+  background: #282828;
+  color: #d4be98;
+  border-bottom: 1px solid #3c3836;
+}
+
+#workspaces button {
+  padding: 0 8px;
+  color: #a89984;
+  border-radius: 0;
+}
+
+#workspaces button.active {
+  color: #282828;
+  background: #7daea3;
+}
+
+#workspaces button.urgent {
+  color: #282828;
+  background: #ea6962;
+}
+
+#window,
+#clock,
+#tray,
+#pulseaudio,
+#backlight,
+#power-profiles-daemon,
+#battery {
+  padding: 0 10px;
+}
+
+#pulseaudio.muted {
+  color: #7c6f64;
+}
+
+#battery.charging {
+  color: #a9b665;
+}
+
+#battery.warning:not(.charging) {
+  color: #d8a657;
+}
+
+#battery.critical:not(.charging) {
+  color: #ea6962;
+}
+
+tooltip {
+  background: #32302f;
+  border: 1px solid #7daea3;
+}

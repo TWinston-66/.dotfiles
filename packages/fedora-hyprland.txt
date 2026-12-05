@@ -1,0 +1,23 @@
+# Hyprland and what stands in for Plasma's parts around it. Installed when Hyprland is the
+# desktop, and removed again when switching back to KDE.
+
+hyprland # COPR nett00n/hyprland, as are the hypr* tools, its portal and waybar
+hyprlock # lock screen
+hypridle # locks and turns the screens off when idle
+hyprpolkitagent # asks for passwords when an app needs root
+xdg-desktop-portal-hyprland # screen sharing and screenshots for apps
+xdg-desktop-portal-gtk # file pickers
+waybar # bar, with the system tray
+mako # notifications
+fuzzel # app launcher
+grim # screenshots
+slurp # picks the region to screenshot
+wl-clipboard
+playerctl # media keys
+brightnessctl # brightness keys
+network-manager-applet # network, in the tray
+blueman # Bluetooth, in the tray
+pavucontrol # sound
+qt6ct # Qt apps' theme outside Plasma
+# greetd and tuigreet, the login screen, are installed by desktop.sh, which keeps them when
+# switching back (removing greetd would stop it, and the session it started).

@@ -244,6 +244,18 @@ kde_setup() {
   if [ "$stopped" -eq 1 ]; then systemctl --user start plasma-plasmashell.service; fi
   if [ "${#headers[@]}" -eq 0 ]; then log_info "No battery found in a system tray"; fi
 
+  ### SCREENSHOTS ###
+  # Spectacle saves PNGs to ~/Documents/Screenshots, named like macOS's "shot <date> at <time>".
+  mkdir -p "$HOME/Documents/Screenshots"
+  kwriteconfig6 --file spectaclerc --group ImageSave --key imageSaveLocation "file://$HOME/Documents/Screenshots/"
+  kwriteconfig6 --file spectaclerc --group ImageSave --key preferredImageFormat PNG
+  kwriteconfig6 --file spectaclerc --group ImageSave --key imageFilenameTemplate "shot <yyyy>-<MM>-<dd> at <HH>.<mm>.<ss>"
+
+  kde_apps_setup
+}
+
+# Settings for the KDE apps kept on Hyprland too, through kwriteconfig6, as for Plasma.
+kde_apps_setup() {
   ### DOLPHIN ###
   # One view for every folder (Dolphin's default), and that view: Details, hidden files
   # shown, folders first. Version 4 is the format Dolphin writes, so it doesn't redo it.
@@ -255,13 +267,6 @@ kde_setup() {
   kwriteconfig6 --file "$view" --group Dolphin --key SortFoldersFirst true
   kwriteconfig6 --file "$view" --group Settings --key HiddenFilesShown true
   kwriteconfig6 --file dolphinrc --group General --key ShowFullPathInTitlebar true
-
-  ### SCREENSHOTS ###
-  # Spectacle saves PNGs to ~/Documents/Screenshots, named like macOS's "shot <date> at <time>".
-  mkdir -p "$HOME/Documents/Screenshots"
-  kwriteconfig6 --file spectaclerc --group ImageSave --key imageSaveLocation "file://$HOME/Documents/Screenshots/"
-  kwriteconfig6 --file spectaclerc --group ImageSave --key preferredImageFormat PNG
-  kwriteconfig6 --file spectaclerc --group ImageSave --key imageFilenameTemplate "shot <yyyy>-<MM>-<dd> at <HH>.<mm>.<ss>"
 
   ### DEFAULT TERMINAL ###
   # Ghostty for "Open Terminal Here" and anything else KDE opens a terminal for.
