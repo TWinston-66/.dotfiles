@@ -103,9 +103,14 @@ kde_removal_stored() {
 
 # Stores Plasma's removal for the next boot, for Hyprland, after every other change to the
 # installed packages, which would make dnf drop it. A removal stored by an earlier run is
-# stored again if anything has changed since.
+# stored again if anything has changed since. After the reboot, removes what only Plasma
+# needed.
 desktop_finish() {
-  [ "$DOTFILES_DESKTOP" = hyprland ] && rpm -q plasma-workspace >/dev/null 2>&1 || return 0
+  [ "$DOTFILES_DESKTOP" = hyprland ] || return 0
+  if ! rpm -q plasma-workspace >/dev/null 2>&1; then
+    kde_leftovers_remove
+    return
+  fi
 
   if kde_removal_stored; then
     log_info "KDE's removal is stored and waits for the reboot"
@@ -124,6 +129,15 @@ desktop_finish() {
   fi
 }
 
+# Once Plasma is gone, what only it needed goes too: the KDE apps and services left behind
+# (Konsole, Discover, System Settings, Akonadi with its MariaDB, Samba and the rest), which
+# dnf marks as no longer needed but leaves. What the setup keeps is marked first.
+kde_leftovers_remove() {
+  mark_kept || { log_err "Couldn't mark what to keep, so KDE's leftovers stay"; return 0; }
+  log_step "Removing what only KDE Plasma needed"
+  sudo dnf autoremove -y
+}
+
 # Runs dnf so it lists its transaction and asks first, on the terminal, or answers yes
 # when there's no one at one.
 dnf_ask() {
@@ -134,24 +148,11 @@ dnf_ask() {
   fi
 }
 
-# Plasma goes in dnf's offline transaction, at the next boot, since removing its login
-# manager stops it, and with it the session this runs in.
-# Fedora KDE's identity package protects plasma-desktop from removal, so first it's swapped
-# for the basic identity, found by the protecting package's name (Fedora's is
-# fedora-release-identity-kde-desktop; Asahi has its own). Then everything the setup keeps
-# is marked as installed on purpose, so dnf leaves it, and the KDE groups and Plasma's core
-# are stored to go, with whatever only they needed. Fails, having stored nothing, when dnf
-# was told no.
-kde_remove() {
-  local owner basic pkg name keep=() list
-
-  owner="$(rpm -qf --qf '%{NAME}\n' /etc/dnf/protected.d/plasma-desktop.conf 2>/dev/null || true)"
-  if [ -n "$owner" ]; then
-    basic="${owner%identity-*}identity-basic"
-    log_step "Swapping $owner for $basic, which leaves Plasma removable"
-    sudo dnf swap -y "$owner" "$basic" || return 1
-  fi
-
+# Marks what the setup keeps (fedora.txt, fedora-kde-keep.txt, fedora-hyprland.txt) as
+# installed on purpose, so neither removing KDE nor dnf autoremove takes it. Prints dnf's
+# output only on failure.
+mark_kept() {
+  local pkg name keep=() list out
   for list in fedora.txt fedora-kde-keep.txt fedora-hyprland.txt; do
     while IFS= read -r pkg || [ -n "$pkg" ]; do
       pkg="${pkg%%#*}"
@@ -164,11 +165,31 @@ kde_remove() {
     done <"$DOTFILES_DIR/packages/$list"
   done
   log_step "Marking what the setup keeps as installed on purpose"
-  local out
   if ! out="$(sudo dnf mark user -y "${keep[@]}" 2>&1)"; then
     echo "$out" >&2
     return 1
   fi
+}
+
+# Plasma goes in dnf's offline transaction, at the next boot, since removing its login
+# manager stops it, and with it the session this runs in.
+# Fedora KDE's identity package protects plasma-desktop from removal, so first it's swapped
+# for the basic identity, found by the protecting package's name (Fedora's is
+# fedora-release-identity-kde-desktop; Asahi has its own). Then everything the setup keeps
+# is marked as installed on purpose, so dnf leaves it, and the KDE groups and Plasma's core
+# are stored to go, with whatever only they needed. Fails, having stored nothing, when dnf
+# was told no.
+kde_remove() {
+  local owner basic
+
+  owner="$(rpm -qf --qf '%{NAME}\n' /etc/dnf/protected.d/plasma-desktop.conf 2>/dev/null || true)"
+  if [ -n "$owner" ]; then
+    basic="${owner%identity-*}identity-basic"
+    log_step "Swapping $owner for $basic, which leaves Plasma removable"
+    sudo dnf swap -y "$owner" "$basic" || return 1
+  fi
+
+  mark_kept || return 1
 
   log_step "Storing KDE Plasma's removal for the next boot"
   dnf_ask remove --offline @kde-desktop @kde-apps @kde-media @kde-pim \
@@ -284,5 +305,42 @@ EOT
     if command -v semanage >/dev/null 2>&1; then
       sudo semanage fcontext -d '/var/cache/tuigreet(/.*)?' 2>/dev/null || true
     fi
+  fi
+}
+
+# Apps kept off app launchers (KDE's and fuzzel) though installed: what TeX Live brings
+# (Asymptote, TikZiT, MuPDF), what tells you itself when it's needed (crash reports, SELinux
+# alerts), what's set once or by this setup (input methods, Tor Browser's downloader, qt6ct),
+# and LibreOffice's Math and Draw. Each gets a copy of its entry in ~/.local/share/applications,
+# which comes first, marked NoDisplay, so it still opens its files; rewritten when the app's
+# own entry changes, and dropped once the app is gone.
+LAUNCHER_HIDDEN=(
+  io.github.vectorgraphics.asymptote tikzit mupdf-gl
+  org.freedesktop.GnomeAbrt setroubleshoot
+  im-chooser org.torproject.torbrowser-launcher.settings qt6ct
+  libreoffice-math libreoffice-draw
+)
+
+launcher_hide() {
+  local dir="$HOME/.local/share/applications" id src dest entry hidden=()
+  mkdir -p "$dir"
+  for id in "${LAUNCHER_HIDDEN[@]}"; do
+    src="/usr/share/applications/$id.desktop"
+    dest="$dir/$id.desktop"
+    if [ ! -f "$src" ]; then
+      rm -f "$dest"
+      continue
+    fi
+    # NoDisplay in the [Desktop Entry] group, ahead of any action groups.
+    entry="$(sed '/^NoDisplay=/d; 0,/^\[Desktop Entry\]$/s//[Desktop Entry]\nNoDisplay=true/' "$src")"
+    if [ "$(cat "$dest" 2>/dev/null)" != "$entry" ]; then
+      printf '%s\n' "$entry" >"$dest"
+      hidden+=("$id")
+    fi
+  done
+  if [ "${#hidden[@]}" -gt 0 ]; then
+    log_info "Kept off app launchers: ${hidden[*]}"
+  else
+    log_info "Apps kept off launchers already hidden"
   fi
 }

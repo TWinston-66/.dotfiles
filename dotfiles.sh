@@ -89,6 +89,7 @@ setup_fedora() {
     desktop_finish
     install_ssh_key
     stow_packages
+    launcher_hide
     tailscale_setup
 
     install_tpm

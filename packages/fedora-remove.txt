@@ -27,3 +27,8 @@ kwrite # Zed
 qrca
 kmouth
 skanpage
+
+# Second apps for jobs others already do
+xterm # Ghostty
+evince # Okular
+nwg-panel # Waybar, which Hyprland uses; it came as a weak dependency

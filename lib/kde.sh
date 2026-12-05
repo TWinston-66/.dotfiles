@@ -267,6 +267,9 @@ kde_apps_setup() {
   kwriteconfig6 --file "$view" --group Dolphin --key SortFoldersFirst true
   kwriteconfig6 --file "$view" --group Settings --key HiddenFilesShown true
   kwriteconfig6 --file dolphinrc --group General --key ShowFullPathInTitlebar true
+  # Gruvbox Material in Dolphin's own colour setting, which outside Plasma it otherwise takes
+  # from qt6ct only in part, leaving it light.
+  kwriteconfig6 --file dolphinrc --group UiSettings --key ColorScheme GruvboxMaterial
 
   ### DEFAULT TERMINAL ###
   # Ghostty for "Open Terminal Here" and anything else KDE opens a terminal for.

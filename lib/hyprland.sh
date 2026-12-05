@@ -31,6 +31,9 @@ fixed="Noto Sans Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 general="Noto Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 CONF
 
+  ### LAUNCHER ICONS ###
+  launcher_icons_setup
+
   ### KDE APPS ###
   kde_apps_setup
 
@@ -45,4 +48,53 @@ CONF
     local line
     while IFS= read -r line; do log_info "$line"; done <<<"$output"
   fi
+}
+
+# fuzzel draws icons at its font's size, about 24px, where Gruvbox Plus has only monochrome
+# app icons; its full-colour ones start at 32px. Gruvbox-Plus-Dark-Colour, fuzzel's icon
+# theme, offers those at every size, falling back to Gruvbox Plus. fuzzel looks only among
+# app icons, so the device icons (Tailscale's launcher uses network-vpn) count as apps
+# here, and apps Gruvbox Plus has no icon for borrow a fitting one under their own name.
+launcher_icons_setup() {
+  local gruvbox="$HOME/.local/share/icons/Gruvbox-Plus-Dark"
+  local theme="$HOME/.local/share/icons/Gruvbox-Plus-Dark-Colour"
+  if [ ! -d "$gruvbox" ]; then
+    log_info "Gruvbox Plus icons not installed; the launcher keeps the default icons"
+    return 0
+  fi
+  mkdir -p "$theme/aliases"
+  ln -sfn ../Gruvbox-Plus-Dark/apps/scalable "$theme/apps"
+  ln -sfn ../Gruvbox-Plus-Dark/devices/scalable "$theme/devices"
+  local pair
+  for pair in asy:applications-graphics tikzit:qtikz me.kavishdevar.librepods:bluetooth; do
+    ln -sfn "../../Gruvbox-Plus-Dark/apps/scalable/${pair#*:}.svg" "$theme/aliases/${pair%%:*}.svg"
+  done
+  cat >"$theme/index.theme" <<'THEME'
+[Icon Theme]
+Name=Gruvbox Plus Dark (colour)
+Comment=Gruvbox Plus Dark's full-colour app icons at every size, for fuzzel
+Inherits=Gruvbox-Plus-Dark,breeze-dark,hicolor
+Directories=apps,devices,aliases
+
+[apps]
+Context=Applications
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[devices]
+Context=Applications
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
+
+[aliases]
+Context=Applications
+Size=256
+MinSize=8
+MaxSize=512
+Type=Scalable
+THEME
 }

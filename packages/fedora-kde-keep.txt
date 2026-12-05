@@ -3,7 +3,7 @@
 # KDE groups).
 
 # KDE apps kept as the desktop's own
-dolphin # Hyprland's file manager, as Super+E
+dolphin # Hyprland's file manager, as Super+F
 ark
 gwenview
 kcalc
@@ -25,3 +25,7 @@ udisks2 # mounting drives, for Dolphin
 pinentry-qt # GnuPG's passphrase prompt
 toolbox
 fedora-flathub-remote
+xdg-user-dirs # Documents, Downloads and the other home folders
+bolt # Thunderbolt devices
+fuse-sshfs # remote folders over SSH
+lm_sensors # temperatures

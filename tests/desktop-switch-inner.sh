@@ -99,6 +99,8 @@ rpm -qa --qf '%{NAME}\n' | grep -i -E '^(kde|plasma|kwin|kf6-k?wayland)' | sort 
 
 switch_to hyprland
 check "a second run changes nothing" '[ -z "$DESKTOP_REBOOT" ]'
+check "and removes what only Plasma needed" 'none_installed konsole plasma-systemsettings plasma-discover kolourpaint'
+check "but not what the setup keeps" 'installed $(list fedora-kde-keep.txt) $(list fedora-hyprland.txt)'
 
 switch_to kde
 dnf_remove "$DOTFILES_DIR/packages/fedora-remove.txt"
