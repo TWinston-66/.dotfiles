@@ -82,7 +82,8 @@ point, and either way can be switched back.
    Dolphin, Ghostty and Okular settings, and checks `hyprland.lua` with Hyprland itself.
    Its keybindings are Hyprland's defaults, except Alt+Space for the launcher, Super+T for
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print and
-   Shift+Print for screenshots and Super+L to lock.
+   Shift+Print for screenshots, Super+L to lock, Super+Ctrl+arrows to resize and
+   Super+Ctrl+R to even it out again, and Super+M asks before logging out.
 
 ## Configs
 
