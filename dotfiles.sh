@@ -86,6 +86,7 @@ setup_fedora() {
   install_criterion
   install_credentialsd
   install_librepods
+  bluez_experimental
   desktop_finish
   install_ssh_key
   stow_packages

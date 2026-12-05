@@ -71,7 +71,8 @@ point, and either way can be switched back.
    utilities), and enables Tailscale with its tray icon (accepting advertised routes).
 2. Installs what Fedora doesn't package from upstream: starship, lazygit, lazydocker,
    sesh, gitmux, Zed, the Symbols Nerd Font, the Gruvbox Plus icons, Claude Code, pi,
-   Criterion, credentialsd for passkeys in Firefox and LibrePods for AirPods.
+   Criterion, credentialsd for passkeys in Firefox and LibrePods for AirPods (with BlueZ's
+   experimental interfaces on, so it notices them nearby).
 3. Installs the udev rule that lets Chromium reach the keyboard for VIA.
 4. Copies the SSH key from the drive labelled `DB`, if it's plugged in, links the configs
    with Stow, installs tmux's plugins and sets zsh as the login shell. Apps you never open

@@ -234,3 +234,22 @@ install_librepods() {
   curl -fsSL "$assets/$id.desktop" | sed "s|^Exec=.*|Exec=$bin|" >"$launcher"
   sed "s|^Exec=.*|Exec=$bin --start-minimized|" "$launcher" >"$HOME/.config/autostart/$id.desktop"
 }
+
+# BlueZ's experimental D-Bus interfaces, for LibrePods, which watches through one of them
+# (AdvertisementMonitor) for AirPods nearby that aren't connected yet: the case opening and
+# their battery. Only the D-Bus ones (not KernelExperimental); nothing else uses them unless
+# asked. Bluetooth restarts only when the setting changes, briefly dropping its devices.
+bluez_experimental() {
+  local conf=/etc/bluetooth/main.conf
+  if grep -qx 'Experimental = true' "$conf" 2>/dev/null; then
+    log_info "BlueZ's experimental interfaces already on"
+    return
+  fi
+  log_step "Turning on BlueZ's experimental interfaces, for LibrePods"
+  if grep -qE '^#?Experimental *=' "$conf"; then
+    sudo sed -i -E 's/^#?Experimental *=.*/Experimental = true/' "$conf"
+  else
+    sudo sed -i '/^\[General\]/a Experimental = true' "$conf"
+  fi
+  sudo systemctl try-restart bluetooth
+}
