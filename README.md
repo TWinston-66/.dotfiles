@@ -87,10 +87,12 @@ point, and either way can be switched back.
    Its keybindings are Hyprland's defaults, except Alt+Space for the launcher, Super+T for
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
    screenshot of a region, marked up in Satty, Super+L to lock, Super+Ctrl+arrows to
-   resize and Super+Ctrl+R to even it out again, and Super+M asks before logging out.
-   Beside the workspaces, Waybar has buttons for do not disturb, the night light
-   (hyprsunset), the notification list, which slides in from the right as on macOS (also
-   Super+N), and a coffee cup that keeps the screens from locking or turning off.
+   resize and Super+Ctrl+R to even it out again, and Super+M for the power menu (lock,
+   sleep, log out, restart, shut down). Beside the workspaces, Waybar has buttons for do
+   not disturb, the night light (hyprsunset), the notification list, which slides in from
+   the right as on macOS (also Super+N), and a coffee cup that keeps the screens from
+   locking or turning off. Right-clicking the volume picks the sound output, and
+   right-clicking the battery opens the power menu.
 
 ## Configs
 
@@ -100,8 +102,8 @@ hold the few files that differ by OS (Ghostty's keys, the LaTeX viewer, KDE's co
 scheme), and only the current OS's is linked. The `asahi` package, linked on Fedora Asahi
 alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, the `kde` or
 `hyprland` package of the chosen desktop is linked too (Hyprland's config, Waybar, swaync,
-fuzzel, hyprlock, hypridle, hyprpaper and its wallpaper, and the screenshot, logout and
-night light scripts). Rectangle's config is copied in rather than linked, since Rectangle
+fuzzel, hyprlock, hypridle, hyprpaper and its wallpaper, and the screenshot, power menu,
+sound output and night light scripts). Rectangle's config is copied in rather than linked, since Rectangle
 imports and renames its file; KDE's settings are written with `kwriteconfig6` for the same
 reason.
 

@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+# Picks where sound goes, in fuzzel: every output PipeWire has (speakers, Bluetooth,
+# AirPlay), leaving out sockets with nothing plugged in, with the current one selected.
+# The choice becomes the default, and WirePlumber moves what's playing over to it.
+# Right-clicking Waybar's volume runs it.
+
+set -euo pipefail
+
+# Lines of id, then name (with "(current)" after the default), as PipeWire describes them.
+outputs="$(pw-dump | jq -r '
+  (first(.[] | select(.type == "PipeWire:Interface:Metadata") | .metadata[]?
+    | select(.key == "default.audio.sink") | .value.name) // "") as $default
+  | [.[] | select(.type == "PipeWire:Interface:Device") | .id as $device
+    | .info.params.EnumRoute[]? | select(.direction == "Output" and .available == "no")
+    | .devices[] | "\($device):\(.)"] as $unplugged
+  | .[] | select(.info.props["media.class"]? == "Audio/Sink") | .info.props as $p
+  | select("\($p["device.id"]):\($p["card.profile.device"])" as $route
+    | $unplugged | index($route) | not)
+  | [.id, ($p["node.nick"] // $p["node.description"] // $p["node.name"])
+      + (if $p["node.name"] == $default then "  (current)" else "" end)]
+  | @tsv')"
+
+[ -n "$outputs" ] || exit 0
+mapfile -t ids < <(cut -f1 <<<"$outputs")
+current="$(grep -n '(current)$' <<<"$outputs" | cut -d: -f1 || true)"
+
+index="$(cut -f2 <<<"$outputs" | fuzzel --dmenu --index --minimal-lines --width 36 \
+  --prompt 'Sound output: ' --select-index "$((${current:-1} - 1))")" || exit 0
+wpctl set-default "${ids[$index]}"

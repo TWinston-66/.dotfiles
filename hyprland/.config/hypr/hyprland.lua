@@ -57,6 +57,8 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("solaar --window=hide")
+    -- KDE starts LibrePods from its XDG autostart entry, which Hyprland doesn't read.
+    hl.exec_cmd("$HOME/.local/bin/librepods --start-minimized")
 end)
 
 
@@ -247,7 +249,7 @@ hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("$HOME/.local/bin/session-logout")) -- asks first
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("$HOME/.local/bin/power-menu")) -- Cancel first
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("ALT + space", hl.dsp.exec_cmd(menu))

@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+# Lock, sleep, log out, restart or shut down, picked in fuzzel, with "Cancel" first so Enter
+# alone does nothing. Super+M and right-clicking Waybar's battery run it. hyprshutdown,
+# where installed, closes apps first.
+
+set -euo pipefail
+
+choice="$(printf '%s\n' Cancel Lock Sleep 'Log out' Restart 'Shut down' |
+  fuzzel --dmenu --minimal-lines --width 20 --prompt 'Power: ')" || exit 0
+
+case "$choice" in
+Lock) exec loginctl lock-session ;;
+Sleep) exec systemctl suspend ;;
+'Log out')
+  if command -v hyprshutdown >/dev/null 2>&1; then exec hyprshutdown; fi
+  exec hyprctl dispatch 'hl.dsp.exit()'
+  ;;
+Restart) exec systemctl reboot ;;
+'Shut down') exec systemctl poweroff ;;
+esac

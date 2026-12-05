@@ -1,7 +1,8 @@
 // The bar along the top, in islands: workspaces and the actions on the left (do not
 // disturb, the night light, the notification list and staying awake), the 24-hour clock in
 // the middle, and on the right the system tray (Tailscale, network, Bluetooth, Solaar),
-// sound, brightness and the battery with its percentage.
+// sound, brightness and the battery with its percentage. Right-clicking the sound picks the
+// output, and right-clicking the battery opens the power menu.
 {
   "layer": "top",
   "position": "top",
@@ -82,7 +83,8 @@
     "format": "{icon} {volume}%",
     "format-muted": "󰝟 muted",
     "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
-    "on-click": "pavucontrol"
+    "on-click": "pavucontrol",
+    "on-click-right": "$HOME/.local/bin/audio-output"
   },
   "backlight": {
     "format": "󰃠 {percent}%"
@@ -99,6 +101,7 @@
     "format": "{icon} {capacity}%",
     "format-charging": "󰂄 {capacity}%",
     "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
-    "states": { "warning": 20, "critical": 10 }
+    "states": { "warning": 20, "critical": 10 },
+    "on-click-right": "$HOME/.local/bin/power-menu"
   }
 }
