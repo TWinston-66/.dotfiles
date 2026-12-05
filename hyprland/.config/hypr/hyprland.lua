@@ -308,10 +308,9 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 ---- ADDITIONS ----
 -------------------
 
--- What the defaults leave out: Print screenshots a region and Shift+Print every screen,
--- into ~/Documents/Screenshots and the clipboard, as on KDE; Super+L locks.
-hl.bind("Print",           hl.dsp.exec_cmd("$HOME/.local/bin/screenshot region"))
-hl.bind("SHIFT + Print",   hl.dsp.exec_cmd("$HOME/.local/bin/screenshot screen"))
+-- What the defaults leave out: Print screenshots a region into Satty, to mark up and copy,
+-- save to ~/Documents/Screenshots or both; Super+L locks.
+hl.bind("Print",           hl.dsp.exec_cmd("$HOME/.local/bin/screenshot"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
 
 
@@ -320,6 +319,14 @@ hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
 --------------------------------
 
 -- See https://wiki.hypr.land/configuring/core/rules/
+
+-- Satty floats, centred, over what was screenshotted, rather than tiling beside it.
+hl.window_rule({
+    name   = "float-satty",
+    match  = { class = "^com\\.gabm\\.satty$" },
+    float  = true,
+    center = true,
+})
 
 local suppressMaximizeRule = hl.window_rule({
     -- Ignore maximize requests from all apps. You'll probably like this.

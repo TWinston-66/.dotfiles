@@ -1,27 +1,21 @@
 #!/usr/bin/env bash
 
-# A PNG of a region picked with the mouse (region) or of every screen (screen), saved to
+# A region picked with the mouse, opened in Satty to mark up, and from there copied, saved
+# or both: Ctrl+C or its copy button copies, Ctrl+S or its save button saves, to
 # ~/Documents/Screenshots with a name like macOS's "shot <date> at <time>", as Spectacle's
-# on KDE, and copied to the clipboard. Hyprland's Print and Shift+Print run it.
+# on KDE. Enter does both and closes; Escape closes. Hyprland's Print runs it.
 
 set -euo pipefail
 
 dir="$HOME/Documents/Screenshots"
-file="$dir/shot $(date '+%Y-%m-%d at %H.%M.%S').png"
 mkdir -p "$dir"
 
-case "${1:-region}" in
-region)
-  # Escape in slurp cancels, which leaves nothing to save.
-  geometry="$(slurp)" || exit 0
-  grim -g "$geometry" "$file"
-  ;;
-screen) grim "$file" ;;
-*)
-  echo "usage: screenshot [region|screen]" >&2
-  exit 2
-  ;;
-esac
+# Escape in slurp cancels, which leaves nothing to show.
+geometry="$(slurp)" || exit 0
 
-wl-copy --type image/png <"$file"
-notify-send --icon "$file" "Screenshot saved" "${file#"$HOME"/}" || true
+grim -g "$geometry" - | satty --filename - \
+  --output-filename "$dir/shot %Y-%m-%d at %H.%M.%S.png" \
+  --copy-command wl-copy \
+  --actions-on-enter save-to-clipboard,save-to-file,exit \
+  --actions-on-escape exit \
+  --notification-thumbnail screenshot

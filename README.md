@@ -81,9 +81,9 @@ point, and either way can be switched back.
    On Hyprland, sets the Gruvbox theme for GTK and Qt apps (through qt6ct), the same
    Dolphin, Ghostty and Okular settings, and checks `hyprland.lua` with Hyprland itself.
    Its keybindings are Hyprland's defaults, except Alt+Space for the launcher, Super+T for
-   the terminal, Super+B for Firefox and Super+F for the file manager, plus Print and
-   Shift+Print for screenshots, Super+L to lock, Super+Ctrl+arrows to resize and
-   Super+Ctrl+R to even it out again, and Super+M asks before logging out.
+   the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
+   screenshot of a region, marked up in Satty, Super+L to lock, Super+Ctrl+arrows to
+   resize and Super+Ctrl+R to even it out again, and Super+M asks before logging out.
 
 ## Configs
 

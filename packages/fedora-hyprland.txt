@@ -14,6 +14,7 @@ mako # notifications
 fuzzel # app launcher
 grim # screenshots
 slurp # picks the region to screenshot
+satty # marks screenshots up, then copies or saves them
 wl-clipboard
 playerctl # media keys
 brightnessctl # brightness keys
