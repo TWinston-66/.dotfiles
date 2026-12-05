@@ -86,6 +86,7 @@ setup_fedora() {
     install_criterion
     install_credentialsd
     install_librepods
+    desktop_finish
     install_ssh_key
     stow_packages
     tailscale_setup
@@ -105,6 +106,11 @@ setup_fedora() {
     log_ok "Machine configured. Follow steps below."
     log_info "1. Log out and back in for zsh to become your shell"
     log_info "2. Sign in to Tailscale: sudo tailscale up"
+    # dnf drops KDE's stored removal if anything changed the packages since it was stored.
+    if [ "${DESKTOP_REBOOT:-}" = offline ] && ! kde_removal_stored; then
+        log_err "KDE's stored removal went out of date; run ~/.dotfiles/dotfiles.sh again"
+        DESKTOP_REBOOT=""
+    fi
     case "${DESKTOP_REBOOT:-}" in
     offline)
         log_info "3. Reboot with sudo dnf offline reboot: KDE is removed during it, then"

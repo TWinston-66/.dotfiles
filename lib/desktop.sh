@@ -64,8 +64,9 @@ choose_desktop() {
   log_info "Desktop: $DOTFILES_DESKTOP"
 }
 
-# Installs the chosen desktop and removes the other, when they differ from what's here.
-# Runs before fedora-remove.txt, so the KDE apps it names stay gone after Plasma is put back.
+# Installs the chosen desktop, or for KDE also removes Hyprland, when they differ from
+# what's here. Runs before fedora-remove.txt, so the KDE apps it names stay gone after
+# Plasma is put back. Plasma's removal, for Hyprland, waits for desktop_finish.
 # DESKTOP_REBOOT is set to "offline" when the switch finishes in dnf's offline reboot, or
 # to "plain" when an ordinary reboot does.
 desktop_switch() {
@@ -74,17 +75,6 @@ desktop_switch() {
     enable_copr "$HYPRLAND_COPR"
     dnf_install "$DOTFILES_DIR/packages/fedora-hyprland.txt"
     greetd_setup
-    if [ -e "$DNF_OFFLINE_STATE" ]; then
-      log_info "A stored offline transaction (KDE's removal, if this setup stored it) waits for a reboot"
-      DESKTOP_REBOOT=offline
-    elif rpm -q plasma-workspace >/dev/null 2>&1; then
-      if kde_remove; then
-        greeter_use greetd
-        DESKTOP_REBOOT=offline
-      else
-        log_err "KDE's removal wasn't stored; Plasma stays, and the next run asks again"
-      fi
-    fi
     ;;
   kde)
     # KDE's removal, stored by an earlier run for a reboot that hasn't happened yet.
@@ -100,6 +90,38 @@ desktop_switch() {
     fi
     ;;
   esac
+}
+
+# Whether Plasma's removal is stored and still good. dnf drops a stored transaction once
+# any other changes the installed packages (it compares the package database's cookie,
+# which only root can read back), so it's stale when the database changed after it.
+kde_removal_stored() {
+  [ -e "$DNF_OFFLINE_STATE" ] &&
+    grep -q '^cmd_line = .*remove --offline .*plasma-workspace' "$DNF_OFFLINE_STATE" &&
+    ! [ /usr/lib/sysimage/rpm/rpmdb.sqlite -nt "$DNF_OFFLINE_STATE" ]
+}
+
+# Stores Plasma's removal for the next boot, for Hyprland, after every other change to the
+# installed packages, which would make dnf drop it. A removal stored by an earlier run is
+# stored again if anything has changed since.
+desktop_finish() {
+  [ "$DOTFILES_DESKTOP" = hyprland ] && rpm -q plasma-workspace >/dev/null 2>&1 || return 0
+
+  if kde_removal_stored; then
+    log_info "KDE's removal is stored and waits for the reboot"
+    DESKTOP_REBOOT=offline
+    return
+  fi
+  if [ -e "$DNF_OFFLINE_STATE" ]; then
+    log_step "Dropping a stored offline transaction that's out of date"
+    sudo dnf offline clean
+  fi
+  if kde_remove; then
+    greeter_use greetd
+    DESKTOP_REBOOT=offline
+  else
+    log_err "KDE's removal wasn't stored; Plasma stays, and the next run asks again"
+  fi
 }
 
 # Runs dnf so it lists its transaction and asks first, on the terminal, or answers yes

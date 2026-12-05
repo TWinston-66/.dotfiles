@@ -37,6 +37,7 @@ switch_to() {
   DOTFILES_DESKTOP="$1"
   DESKTOP_REBOOT=""
   desktop_switch
+  desktop_finish
 }
 
 echo "======== starting point ========"
@@ -46,7 +47,7 @@ check "KDE identity package" '[ "$(identity)" = fedora-release-identity-kde-desk
 
 ### PHASE A: the switch as the setup stores it, then back before the reboot ###
 switch_to hyprland
-check "KDE's removal is stored as an offline transaction" '[ -e "$DNF_OFFLINE_STATE" ]'
+check "KDE's removal is stored as an offline transaction" 'kde_removal_stored'
 check "the reboot is the offline one" '[ "$DESKTOP_REBOOT" = offline ]'
 check "Plasma still installed until the reboot" 'installed plasma-workspace'
 check "Hyprland's packages installed" 'installed $(list fedora-hyprland.txt)'
@@ -60,6 +61,12 @@ check "kept packages marked as installed on purpose" \
 switch_to hyprland
 check "the pending switch counts as Hyprland, so the prompt offers it first" '[ "$(current_desktop)" = hyprland ]'
 check "a second run stores nothing more and waits for the reboot" '[ "$DESKTOP_REBOOT" = offline ] && [ -e "$DNF_OFFLINE_STATE" ]'
+
+# Any other change to the packages makes dnf drop the stored removal, as an upgrade did.
+dnf install -y -q tree >/dev/null 2>&1
+check "a change to the packages makes the stored removal stale" '! kde_removal_stored'
+switch_to hyprland
+check "the next run stores it again" 'kde_removal_stored && [ "$DESKTOP_REBOOT" = offline ]'
 
 switch_to kde
 check "switching back before the reboot drops the stored removal" '[ ! -e "$DNF_OFFLINE_STATE" ]'
