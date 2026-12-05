@@ -58,6 +58,7 @@ check "kept packages marked as installed on purpose" \
   '[ -z "$(dnf repoquery --installed --qf "%{name} %{reason}\n" $(list fedora-kde-keep.txt) 2>/dev/null | grep -v " User$")" ]'
 
 switch_to hyprland
+check "the pending switch counts as Hyprland, so the prompt offers it first" '[ "$(current_desktop)" = hyprland ]'
 check "a second run stores nothing more and waits for the reboot" '[ "$DESKTOP_REBOOT" = offline ] && [ -e "$DNF_OFFLINE_STATE" ]'
 
 switch_to kde

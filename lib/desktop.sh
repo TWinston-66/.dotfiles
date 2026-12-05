@@ -11,9 +11,13 @@ DNF_OFFLINE_STATE=/usr/lib/sysimage/libdnf5/offline/offline-transaction-state.to
 
 has_tty() { { : </dev/tty; } 2>/dev/null; }
 
-# The desktop this machine has now: Hyprland once Plasma has gone, KDE otherwise.
+# The desktop this machine has now: Hyprland once Plasma has gone, or once its removal is
+# stored for the next boot with greetd as the login screen; KDE otherwise.
 current_desktop() {
   if rpm -q hyprland >/dev/null 2>&1 && ! rpm -q plasma-workspace >/dev/null 2>&1; then
+    echo hyprland
+  elif rpm -q hyprland >/dev/null 2>&1 && [ -e "$DNF_OFFLINE_STATE" ] &&
+    systemctl is-enabled --quiet greetd 2>/dev/null; then
     echo hyprland
   else
     echo kde

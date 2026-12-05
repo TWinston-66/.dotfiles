@@ -73,7 +73,6 @@ setup_fedora() {
     desktop_switch
     dnf_remove "$DOTFILES_DIR/packages/fedora-remove.txt"
     enable_service tailscaled
-    tailscale_setup
     install_udev_rules
     flathub_install "$DOTFILES_DIR/packages/flathub.txt"
     flatpak_update
@@ -89,6 +88,7 @@ setup_fedora() {
     install_librepods
     install_ssh_key
     stow_packages
+    tailscale_setup
 
     install_tpm
     set_default_shell
@@ -134,10 +134,12 @@ install_xcode_clt() {
 # macOS's app takes, and Tailscale's tray icon, started at login by the user unit the
 # package ships. The tray runs as this user, so this user is made Tailscale's operator,
 # which lets it connect and change settings without sudo. The routes and operator are
-# saved in tailscaled's prefs, so they hold through the sign-in after.
+# saved in tailscaled's prefs, so they hold through the sign-in after. It comes after
+# stow_packages, which links the tray's drop-in for the desktop, so systemd reloads first.
 tailscale_setup() {
   log_step "Setting up Tailscale"
   sudo tailscale set --accept-routes --operator="$USER"
+  systemctl --user daemon-reload
   systemctl --user enable --now tailscale-systray
 }
 
