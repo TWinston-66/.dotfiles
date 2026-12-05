@@ -53,7 +53,7 @@ check "Plasma still installed until the reboot" 'installed plasma-workspace'
 check "Hyprland's packages installed" 'installed $(list fedora-hyprland.txt)'
 check "greetd is the display manager" '[ "$(display_manager)" = greetd ]'
 check "greetd runs tuigreet" 'grep -q "^command = \"tuigreet" /etc/greetd/config.toml'
-check "tuigreet can remember, in a cache dir greetd owns" '[ "$(stat -c %U /var/cache/tuigreet)" = greetd ]'
+check "tuigreet can remember, in a folder greetd owns" '[ "$(stat -c %U /var/lib/greetd)" = greetd ]'
 check "basic identity in place of KDE's" '[ "$(identity)" = fedora-release-identity-basic ]'
 check "kept packages marked as installed on purpose" \
   '[ -z "$(dnf repoquery --installed --qf "%{name} %{reason}\n" $(list fedora-kde-keep.txt) 2>/dev/null | grep -v " User$")" ]'
