@@ -51,6 +51,9 @@ result $? "Waybar's config is valid JSON"
 fuzzel --check-config
 result $? "fuzzel accepts fuzzel.ini"
 
+fuzzel --check-config --config hyprland/.config/fuzzel/menu.ini
+result $? "fuzzel accepts menu.ini"
+
 # These read their configs before connecting to Wayland, which isn't there, and report
 # errors first.
 for prog in hypridle hyprlock hyprpaper; do
