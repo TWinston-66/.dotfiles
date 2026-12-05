@@ -35,19 +35,12 @@ kde_setup() {
   # its blue as the accent (in place of any custom or wallpaper accent). GTK apps follow it
   # through Breeze-GTK. Applying a scheme copies its colours into kdeglobals, so it's a
   # command rather than a stowed kdeglobals.
-  local line
-  plasma-apply-colorscheme GruvboxMaterial 2>&1 | while IFS= read -r line; do
-    if [ -n "$line" ]; then log_info "$line"; fi
-  done
-  plasma-apply-colorscheme --accent-color '#7daea3' 2>&1 | while IFS= read -r line; do
-    if [ -n "$line" ]; then log_info "$line"; fi
-  done
+  plasma-apply-colorscheme GruvboxMaterial 2>&1 | log_lines
+  plasma-apply-colorscheme --accent-color '#7daea3' 2>&1 | log_lines
   # The Gruvbox Plus icons upstream.sh installs, through the helper System Settings uses,
   # which also tells running apps. Without it, they take the icons at the next login.
   if [ -x /usr/libexec/plasma-changeicons ]; then
-    /usr/libexec/plasma-changeicons Gruvbox-Plus-Dark 2>&1 | while IFS= read -r line; do
-      if [ -n "$line" ]; then log_info "$line"; fi
-    done
+    /usr/libexec/plasma-changeicons Gruvbox-Plus-Dark 2>&1 | log_lines
   else
     kwriteconfig6 --file kdeglobals --group Icons --key Theme Gruvbox-Plus-Dark
     log_info "Gruvbox Plus icons set; they take effect at the next login"
@@ -137,8 +130,6 @@ kde_setup() {
   # The panel clock in 24-hour time (2; 1 follows the locale), leaving US dates everywhere.
   # Through Plasma's scripting, since plasmashell rewrites its panel config while running.
   # It reports each clock it set, or that there was none.
-  # An en_DK time format, from before, would keep dates ISO, so it goes.
-  kwriteconfig6 --file plasma-localerc --group Formats --key LC_TIME --delete
   local clock_result
   if clock_result="$(dbus-send --session --print-reply --type=method_call --dest=org.kde.plasmashell \
     /PlasmaShell org.kde.PlasmaShell.evaluateScript string:'
@@ -154,9 +145,7 @@ kde_setup() {
       });
       if (!found) print("No digital clock found on a panel");')"; then
     # The reply is a header line, then the printed lines as one string: string "...".
-    tail -n +2 <<<"$clock_result" | sed -e '1s/^ *string "//' -e '$s/"$//' | while IFS= read -r line; do
-      if [ -n "$line" ]; then log_info "$line"; fi
-    done
+    tail -n +2 <<<"$clock_result" | sed -e '1s/^ *string "//' -e '$s/"$//' | log_lines
   else
     log_info "Plasma isn't running; the clock stays as it is"
   fi
@@ -207,9 +196,7 @@ kde_setup() {
       });
       if (!launchers) print("No application launcher found on a panel\n");
       if (!taskManagers) print("No task manager found on a panel");')"; then
-    tail -n +2 <<<"$panel_result" | sed -e '1s/^ *string "//' -e '$s/"$//' | while IFS= read -r line; do
-      if [ -n "$line" ]; then log_info "$line"; fi
-    done
+    tail -n +2 <<<"$panel_result" | sed -e '1s/^ *string "//' -e '$s/"$//' | log_lines
   else
     log_info "Plasma isn't running; the panel stays as it is"
   fi

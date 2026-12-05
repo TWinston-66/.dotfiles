@@ -28,6 +28,14 @@ log_info() {
   fi
 }
 
+# Each non-empty line of stdin, as log_info.
+log_lines() {
+  local line
+  while IFS= read -r line; do
+    if [ -n "$line" ]; then log_info "$line"; fi
+  done
+}
+
 log_ok() {
   if has_gum; then
     gum style --foreground 82 "✔ $1"

@@ -45,8 +45,7 @@ CONF
     log_info "Hyprland's config checks out"
   else
     log_err "Hyprland reports problems with its config:"
-    local line
-    while IFS= read -r line; do log_info "$line"; done <<<"$output"
+    log_lines <<<"$output"
   fi
 }
 

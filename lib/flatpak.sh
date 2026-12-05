@@ -9,19 +9,16 @@ flatpak_update() {
   sudo flatpak uninstall -y --noninteractive --unused
 }
 
-# Installs from Flathub what a list (one app ID per line, # starts a comment) names and
+# Installs from Flathub what a list of app IDs names and
 # isn't installed yet, so a second run installs nothing and doesn't ask for sudo.
 # Apps are installed one at a time, and one that fails (Discord has no aarch64 build, for
 # Asahi) is reported and skipped rather than stopping the rest of the setup.
 flathub_install() {
   local list="$1" app missing=() failed=()
 
-  while IFS= read -r app || [ -n "$app" ]; do
-    app="${app%%#*}"
-    app="${app//[[:space:]]/}"
-    [ -n "$app" ] || continue
+  while IFS= read -r app; do
     flatpak info "$app" >/dev/null 2>&1 || missing+=("$app")
-  done <"$list"
+  done < <(read_list "$list")
 
   if [ "${#missing[@]}" -eq 0 ]; then
     log_info "Apps from $(basename "$list") already installed"

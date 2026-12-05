@@ -2,20 +2,20 @@
 
 set -euo pipefail
 
-# Installs what a package list (one per line, # starts a comment) names and nothing installed
+# Prints the entries of a list (one per line, # starts a comment), without comments or blanks.
+read_list() { sed 's/#.*//; s/[[:space:]]//g' "$1" | grep . || true; }
+
+# Installs what a package list names and nothing installed
 # provides yet, so a second run installs nothing and doesn't ask for sudo. A package the repos
 # don't have for this machine (torbrowser-launcher isn't built for aarch64, for Asahi) is
 # reported and skipped rather than stopping the rest of the setup.
 dnf_install() {
   local list="$1" pkg missing=() failed=()
 
-  while IFS= read -r pkg || [ -n "$pkg" ]; do
-    pkg="${pkg%%#*}"
-    pkg="${pkg//[[:space:]]/}"
-    [ -n "$pkg" ] || continue
+  while IFS= read -r pkg; do
     # By what packages provide, not their names: Fedora 44 has nodejs as nodejs22.
     rpm -q --whatprovides "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
-  done <"$list"
+  done < <(read_list "$list")
 
   if [ "${#missing[@]}" -eq 0 ]; then
     log_info "Packages from $(basename "$list") already installed"
@@ -46,12 +46,9 @@ dnf_upgrade() {
 dnf_remove() {
   local list="$1" pkg present=()
 
-  while IFS= read -r pkg || [ -n "$pkg" ]; do
-    pkg="${pkg%%#*}"
-    pkg="${pkg//[[:space:]]/}"
-    [ -n "$pkg" ] || continue
+  while IFS= read -r pkg; do
     rpm -q "$pkg" >/dev/null 2>&1 && present+=("$pkg")
-  done <"$list"
+  done < <(read_list "$list")
 
   if [ "${#present[@]}" -eq 0 ]; then
     log_info "Packages from $(basename "$list") already removed"

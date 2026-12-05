@@ -154,15 +154,12 @@ dnf_ask() {
 mark_kept() {
   local pkg name keep=() list out
   for list in fedora.txt fedora-kde-keep.txt fedora-hyprland.txt; do
-    while IFS= read -r pkg || [ -n "$pkg" ]; do
-      pkg="${pkg%%#*}"
-      pkg="${pkg//[[:space:]]/}"
-      [ -n "$pkg" ] || continue
+    while IFS= read -r pkg; do
       # By what packages provide, as dnf_install installs them (nodejs is nodejs22).
       if name="$(rpm -q --whatprovides --qf '%{NAME}\n' "$pkg" 2>/dev/null)"; then
         keep+=("${name%%$'\n'*}")
       fi
-    done <"$DOTFILES_DIR/packages/$list"
+    done < <(read_list "$DOTFILES_DIR/packages/$list")
   done
   log_step "Marking what the setup keeps as installed on purpose"
   if ! out="$(sudo dnf mark user -y "${keep[@]}" 2>&1)"; then
@@ -226,12 +223,9 @@ kde_restore() {
 hyprland_remove() {
   local pkg srpm requirer needed pkgs=() remove=() shared=()
 
-  while IFS= read -r pkg || [ -n "$pkg" ]; do
-    pkg="${pkg%%#*}"
-    pkg="${pkg//[[:space:]]/}"
-    [ -n "$pkg" ] || continue
+  while IFS= read -r pkg; do
     rpm -q "$pkg" >/dev/null 2>&1 && pkgs+=("$pkg")
-  done <"$DOTFILES_DIR/packages/fedora-hyprland.txt"
+  done < <(read_list "$DOTFILES_DIR/packages/fedora-hyprland.txt")
   [ "${#pkgs[@]}" -gt 0 ] || return 0
 
   for pkg in "${pkgs[@]}"; do
@@ -295,16 +289,6 @@ EOT
   if [ "$(cat /etc/greetd/config.toml 2>/dev/null)" != "$config" ]; then
     log_step "Setting greetd to run tuigreet"
     sudo tee /etc/greetd/config.toml >/dev/null <<<"$config"
-  fi
-
-  # An earlier version set up /var/cache/tuigreet for this, which tuigreet never used.
-  if [ -e /etc/tmpfiles.d/tuigreet.conf ]; then
-    log_step "Removing the unused /var/cache/tuigreet"
-    sudo rm -f /etc/tmpfiles.d/tuigreet.conf
-    sudo rm -rf /var/cache/tuigreet
-    if command -v semanage >/dev/null 2>&1; then
-      sudo semanage fcontext -d '/var/cache/tuigreet(/.*)?' 2>/dev/null || true
-    fi
   fi
 }
 

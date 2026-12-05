@@ -28,7 +28,7 @@ none_installed() {
   for p in "$@"; do installed "$p" && return 1; done
   return 0
 }
-list() { sed 's/#.*//; s/[[:space:]]//g' "$DOTFILES_DIR/packages/$1" | grep .; }
+list() { read_list "$DOTFILES_DIR/packages/$1"; }
 display_manager() { basename "$(readlink /etc/systemd/system/display-manager.service 2>/dev/null)" .service; }
 identity() { rpm -qa --qf '%{NAME}\n' '*-release-identity-*'; }
 switch_to() {
