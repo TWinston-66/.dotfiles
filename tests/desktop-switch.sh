@@ -33,4 +33,7 @@ CONTAINERFILE
   fi
 fi
 
-podman run --rm -v "$DOTFILES_DIR":/dotfiles:ro,Z "$IMAGE" bash /dotfiles/tests/desktop-switch-inner.sh
+# Downloads are kept in a volume, so later runs fetch only what's new since.
+podman run --rm -v "$DOTFILES_DIR":/dotfiles:ro,Z -v dotfiles-test-dnf-cache:/var/cache/libdnf5:Z \
+  "$IMAGE" bash -c 'echo keepcache=True >>/etc/dnf/dnf.conf && exec bash /dotfiles/tests/desktop-switch-inner.sh'
+

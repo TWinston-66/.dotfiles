@@ -252,7 +252,9 @@ greeter_use() {
 
 # greetd runs tuigreet, which lists the installed sessions, remembers the last user and
 # their session, and shows the time. --remember keeps them in /var/cache/tuigreet, which
-# greetd's user has to own. Each file is written only when it differs.
+# greetd's user has to own, and which SELinux has to let greetd's domain (xdm_t) write: it
+# gets the label of greetd's own /var/lib/greetd, in place of var_t, whose denials are
+# silent. Each file is written and each label set only when it differs.
 greetd_setup() {
   local config tmpfile
   if ! rpm -q greetd tuigreet >/dev/null 2>&1; then
@@ -278,5 +280,11 @@ EOF
   if [ "$(cat /etc/tmpfiles.d/tuigreet.conf 2>/dev/null)" != "$tmpfile" ]; then
     sudo tee /etc/tmpfiles.d/tuigreet.conf >/dev/null <<<"$tmpfile"
     sudo systemd-tmpfiles --create /etc/tmpfiles.d/tuigreet.conf
+  fi
+  if command -v selinuxenabled >/dev/null 2>&1 && selinuxenabled &&
+    [ "$(matchpathcon -n /var/cache/tuigreet 2>/dev/null)" != system_u:object_r:xdm_var_lib_t:s0 ]; then
+    log_step "Letting greetd write tuigreet's cache under SELinux"
+    sudo semanage fcontext -a -t xdm_var_lib_t '/var/cache/tuigreet(/.*)?'
+    sudo restorecon -R /var/cache/tuigreet
   fi
 }

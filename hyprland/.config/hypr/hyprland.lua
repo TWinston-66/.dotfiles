@@ -32,11 +32,14 @@ local menu        = "fuzzel"
 -------------------
 
 -- See https://wiki.hypr.land/configuring/core/autostart/
--- The systemd user session gets Hyprland's environment, for the portals and the polkit
--- agent's unit. Waybar hosts the system tray, which Tailscale's tray unit waits for.
+-- The systemd user session gets Hyprland's environment, then hyprland-session.target
+-- starts graphical-session.target, which the portals and the polkit agent's unit need.
+-- One command, so they never start without the environment. Waybar hosts the system
+-- tray, which Tailscale's tray unit waits for.
 hl.on("hyprland.start", function ()
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
-    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME XCURSOR_THEME XCURSOR_SIZE"
+        .. " && systemctl --user start hyprland-session.target"
+        .. " && systemctl --user start hyprpolkitagent")
     hl.exec_cmd("waybar")
     hl.exec_cmd("mako")
     hl.exec_cmd("hypridle")

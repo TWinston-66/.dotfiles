@@ -1,0 +1,9 @@
+# Hyprland's systemd session, which hyprland.lua starts once Hyprland's environment is in
+# systemd's. It brings up graphical-session.target, which the portals (xdg-desktop-portal
+# and its Hyprland and GTK backends) require and which start-hyprland doesn't start.
+[Unit]
+Description=Hyprland session
+Documentation=man:systemd.special(7)
+BindsTo=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target
