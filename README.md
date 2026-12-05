@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://www.apple.com/macos"><img src="https://img.shields.io/badge/macOS_(Apple_Silicon)-Homebrew-D8A657?style=flat-square&labelColor=32302F&logo=apple&logoColor=D4BE98" alt="macOS with Homebrew"></a>
-  <a href="https://fedoraproject.org/kde/"><img src="https://img.shields.io/badge/Fedora_KDE-dnf_%2B_Flathub-7DAEA3?style=flat-square&labelColor=32302F&logo=fedora&logoColor=D4BE98" alt="Fedora KDE with dnf and Flathub"></a>
+  <a href="https://fedoraproject.org/kde/"><img src="https://img.shields.io/badge/Fedora_KDE_or_Hyprland-dnf_%2B_Flathub-7DAEA3?style=flat-square&labelColor=32302F&logo=fedora&logoColor=D4BE98" alt="Fedora with KDE Plasma or Hyprland, dnf and Flathub"></a>
   <a href="https://www.gnu.org/software/stow/"><img src="https://img.shields.io/badge/linked%20with-GNU%20Stow-89B482?style=flat-square&labelColor=32302F" alt="GNU Stow"></a>
   <a href="https://github.com/TWinston-66/.dotfiles/releases"><img src="https://img.shields.io/github/v/release/TWinston-66/.dotfiles?style=flat-square&color=A9B665&labelColor=32302F" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-D3869B?style=flat-square&labelColor=32302F" alt="MIT license"></a>
@@ -26,8 +26,9 @@
   effect without re-running anything.
 
 Everything that takes colours wears Gruvbox Material with a blue accent: Ghostty, tmux,
-the prompt, fzf, syntax highlighting, delta, bat, lazygit, btop, Zed, the macOS accent
-and KDE Plasma. fastfetch takes Ghostty's palette, so it matches without a config.
+the prompt, fzf, syntax highlighting, delta, bat, lazygit, btop, Zed, the macOS accent,
+KDE Plasma, and on Hyprland its borders, Waybar, mako, fuzzel, hyprlock and Qt apps.
+fastfetch takes Ghostty's palette, so it matches without a config.
 
 Runs on Apple Silicon Macs and on Fedora (x86 or Asahi) with KDE Plasma or Hyprland.
 
@@ -73,13 +74,16 @@ point, and either way can be switched back.
    Criterion, credentialsd for passkeys in Firefox and LibrePods for AirPods.
 3. Installs the udev rule that lets Chromium reach the keyboard for VIA.
 4. Copies the SSH key from the drive labelled `DB`, if it's plugged in, links the configs
-   with Stow, installs tmux's plugins and sets zsh as the login shell.
+   with Stow, installs tmux's plugins and sets zsh as the login shell. Apps you never open
+   from a launcher (TeX Live's viewers, crash reporters, LibreOffice Math and Draw and a
+   few more) are hidden from it, though they still open their files.
 5. On KDE, applies its settings: the Gruvbox Material colours and icons, the 4K external at 60 Hz
    and 1.25 scale, key repeat, natural scrolling, no hot corner, Meta+Up to maximize,
    Dolphin, Spectacle, a 24-hour clock, the panel's Fedora launcher icon, pinned apps,
    Solaar and the battery percentage, Ghostty as the terminal and Okular's jump back to Zed.
-   On Hyprland, sets the Gruvbox theme for GTK and Qt apps (through qt6ct), the same
-   Dolphin, Ghostty and Okular settings, and checks `hyprland.lua` with Hyprland itself.
+   On Hyprland, sets the Gruvbox theme for GTK and Qt apps (through qt6ct), full-colour
+   Gruvbox Plus icons for fuzzel, the same Dolphin, Ghostty and Okular settings, and checks
+   `hyprland.lua` with Hyprland itself.
    Its keybindings are Hyprland's defaults, except Alt+Space for the launcher, Super+T for
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
    screenshot of a region, marked up in Satty, Super+L to lock, Super+Ctrl+arrows to
@@ -93,9 +97,9 @@ hold the few files that differ by OS (Ghostty's keys, the LaTeX viewer, KDE's co
 scheme), and only the current OS's is linked. The `asahi` package, linked on Fedora Asahi
 alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, the `kde` or
 `hyprland` package of the chosen desktop is linked too (Hyprland's config, Waybar, mako,
-fuzzel, hyprlock). Rectangle's config is copied in rather than
-linked, since Rectangle imports and renames its file; KDE's settings are written with
-`kwriteconfig6` for the same reason.
+fuzzel, hyprlock, hypridle, hyprpaper and its wallpaper, and the screenshot and logout
+scripts). Rectangle's config is copied in rather than linked, since Rectangle imports and
+renames its file; KDE's settings are written with `kwriteconfig6` for the same reason.
 
 ## Update
 
@@ -108,7 +112,7 @@ Bumping `VERSION` on `main` publishes a GitHub release.
 ## Test
 
 ```sh
-tests/check-configs.sh   # ShellCheck, and Hyprland, hypridle, hyprlock, mako and fuzzel read their configs
+tests/check-configs.sh   # ShellCheck, and Hyprland and its tools (Waybar, fuzzel, mako, hypr*) read their configs
 tests/stow.sh            # links come and go with the desktop, in a throwaway HOME
 tests/desktop-switch.sh  # KDE to Hyprland and back, in a Fedora KDE container
 ```
