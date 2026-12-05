@@ -20,121 +20,121 @@ source "$DOTFILES_DIR/lib/stow.sh"
 source "$DOTFILES_DIR/lib/upstream.sh"
 
 main() {
-    detect_os
-    log_title "dotfiles"
+  detect_os
+  log_title "dotfiles"
 
-    case "$DOTFILES_OS" in
-    macos) setup_macos ;;
-    fedora) setup_fedora ;;
-    esac
+  case "$DOTFILES_OS" in
+  macos) setup_macos ;;
+  fedora) setup_fedora ;;
+  esac
 }
 
 # Apple Silicon macOS or Fedora, from uname and /etc/os-release (read in a subshell so its
 # variables stay out of this one). Fedora Asahi Linux has an ID of its own, with fedora in
 # ID_LIKE, and is set up as Fedora, plus the asahi package (DOTFILES_ASAHI).
 detect_os() {
-    local ids
-    ids=" $( (. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}") 2>/dev/null) "
-    if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
-        DOTFILES_OS=macos
-    elif [ "$(uname -s)" = Linux ] && case "$ids" in *" fedora "* | " fedora-asahi-"*) true ;; *) false ;; esac; then
-        DOTFILES_OS=fedora
-        case "$ids" in *" fedora-asahi-"*) DOTFILES_ASAHI=1 ;; esac
-    else
-        echo "Unsupported platform: $(uname -s) $(uname -m) (Apple Silicon macOS or Fedora only)" >&2
-        exit 1
-    fi
-    export DOTFILES_OS DOTFILES_ASAHI="${DOTFILES_ASAHI:-}"
+  local ids
+  ids=" $( (. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}") 2>/dev/null) "
+  if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
+    DOTFILES_OS=macos
+  elif [ "$(uname -s)" = Linux ] && case "$ids" in *" fedora "* | " fedora-asahi-"*) true ;; *) false ;; esac; then
+    DOTFILES_OS=fedora
+    case "$ids" in *" fedora-asahi-"*) DOTFILES_ASAHI=1 ;; esac
+  else
+    echo "Unsupported platform: $(uname -s) $(uname -m) (Apple Silicon macOS or Fedora only)" >&2
+    exit 1
+  fi
+  export DOTFILES_OS DOTFILES_ASAHI="${DOTFILES_ASAHI:-}"
 }
 
 setup_macos() {
-    sudo_keepalive
-    install_xcode_clt
+  sudo_keepalive
+  install_xcode_clt
 
-    install_packages
-    install_ssh_key
-    stow_packages
+  install_packages
+  install_ssh_key
+  stow_packages
 
-    install_tpm
-    set_default_shell
-    macos_setup
+  install_tpm
+  set_default_shell
+  macos_setup
 
-    log_title "Done"
-    log_ok "Machine configured. Follow steps below."
-    log_info "1. Open Tailscale from the menu bar and sign in"
+  log_title "Done"
+  log_ok "Machine configured. Follow steps below."
+  log_info "1. Open Tailscale from the menu bar and sign in"
 }
 
 setup_fedora() {
-    choose_desktop
-    enable_copr atim/gping
-    enable_copr scottames/ghostty
-    dnf_upgrade
-    dnf_install "$DOTFILES_DIR/packages/fedora.txt"
-    desktop_switch
-    dnf_remove "$DOTFILES_DIR/packages/fedora-remove.txt"
-    enable_service tailscaled
-    install_udev_rules
-    flathub_install "$DOTFILES_DIR/packages/flathub.txt"
-    flatpak_update
-    install_starship
-    install_go_tools
-    install_zed
-    install_nerd_symbols
-    install_gruvbox_icons
-    install_claude_code
-    install_pi
-    install_criterion
-    install_credentialsd
-    install_librepods
-    desktop_finish
-    install_ssh_key
-    stow_packages
-    launcher_hide
-    tailscale_setup
+  choose_desktop
+  enable_copr atim/gping
+  enable_copr scottames/ghostty
+  dnf_upgrade
+  dnf_install "$DOTFILES_DIR/packages/fedora.txt"
+  desktop_switch
+  dnf_remove "$DOTFILES_DIR/packages/fedora-remove.txt"
+  enable_service tailscaled
+  install_udev_rules
+  flathub_install "$DOTFILES_DIR/packages/flathub.txt"
+  flatpak_update
+  install_starship
+  install_go_tools
+  install_zed
+  install_nerd_symbols
+  install_gruvbox_icons
+  install_claude_code
+  install_pi
+  install_criterion
+  install_credentialsd
+  install_librepods
+  desktop_finish
+  install_ssh_key
+  stow_packages
+  launcher_hide
+  tailscale_setup
 
-    install_tpm
-    set_default_shell
-    if [ "$DOTFILES_DESKTOP" = hyprland ]; then
-        hyprland_setup
-    elif [ -n "${DESKTOP_REBOOT:-}" ]; then
-        # Plasma is back, but this runs in Hyprland: its settings wait for a Plasma session.
-        KDE_SETUP_PENDING=1
-    else
-        kde_setup
-    fi
+  install_tpm
+  set_default_shell
+  if [ "$DOTFILES_DESKTOP" = hyprland ]; then
+    hyprland_setup
+  elif [ -n "${DESKTOP_REBOOT:-}" ]; then
+    # Plasma is back, but this runs in Hyprland: its settings wait for a Plasma session.
+    KDE_SETUP_PENDING=1
+  else
+    kde_setup
+  fi
 
-    log_title "Done"
-    log_ok "Machine configured. Follow steps below."
-    log_info "1. Log out and back in for zsh to become your shell"
-    log_info "2. Sign in to Tailscale: sudo tailscale up"
-    # dnf drops KDE's stored removal if anything changed the packages since it was stored.
-    if [ "${DESKTOP_REBOOT:-}" = offline ] && ! kde_removal_stored; then
-        log_err "KDE's stored removal went out of date; run ~/.dotfiles/dotfiles.sh again"
-        DESKTOP_REBOOT=""
+  log_title "Done"
+  log_ok "Machine configured. Follow steps below."
+  log_info "1. Log out and back in for zsh to become your shell"
+  log_info "2. Sign in to Tailscale: sudo tailscale up"
+  # dnf drops KDE's stored removal if anything changed the packages since it was stored.
+  if [ "${DESKTOP_REBOOT:-}" = offline ] && ! kde_removal_stored; then
+    log_err "KDE's stored removal went out of date; run ~/.dotfiles/dotfiles.sh again"
+    DESKTOP_REBOOT=""
+  fi
+  case "${DESKTOP_REBOOT:-}" in
+  offline)
+    log_info "3. Reboot with sudo dnf offline reboot: KDE is removed during it, then"
+    log_info "   tuigreet logs you in to Hyprland"
+    ;;
+  plain)
+    log_info "3. Reboot into KDE, then run ~/.dotfiles/dotfiles.sh again to apply its settings"
+    ;;
+  *)
+    if [ "${KDE_SETUP_PENDING:-0}" -eq 1 ]; then
+      log_info "3. Reboot, then run ~/.dotfiles/dotfiles.sh again to apply the KDE settings"
     fi
-    case "${DESKTOP_REBOOT:-}" in
-    offline)
-        log_info "3. Reboot with sudo dnf offline reboot: KDE is removed during it, then"
-        log_info "   tuigreet logs you in to Hyprland"
-        ;;
-    plain)
-        log_info "3. Reboot into KDE, then run ~/.dotfiles/dotfiles.sh again to apply its settings"
-        ;;
-    *)
-        if [ "${KDE_SETUP_PENDING:-0}" -eq 1 ]; then
-            log_info "3. Reboot, then run ~/.dotfiles/dotfiles.sh again to apply the KDE settings"
-        fi
-        ;;
-    esac
+    ;;
+  esac
 }
 
 install_xcode_clt() {
-    if ! xcode-select -p >/dev/null 2>&1; then
-        log_step "Installing Xcode Command Line Tools"
-        xcode-select --install
-        log_info "Finish GUI installer, then re-run script."
-        exit 1
-    fi
+  if ! xcode-select -p >/dev/null 2>&1; then
+    log_step "Installing Xcode Command Line Tools"
+    xcode-select --install
+    log_info "Finish GUI installer, then re-run script."
+    exit 1
+  fi
 }
 
 # Routes other machines advertise (subnet routers), which Linux leaves off by default and
