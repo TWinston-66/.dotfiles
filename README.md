@@ -80,8 +80,9 @@ point, and either way can be switched back.
    Solaar and the battery percentage, Ghostty as the terminal and Okular's jump back to Zed.
    On Hyprland, sets the Gruvbox theme for GTK and Qt apps (through qt6ct), the same
    Dolphin, Ghostty and Okular settings, and checks `hyprland.lua` with Hyprland itself.
-   Its keybindings are Hyprland's defaults, plus Print and Shift+Print for screenshots
-   and Super+L to lock.
+   Its keybindings are Hyprland's defaults, except Alt+Space for the launcher, Super+T for
+   the terminal, Super+B for Firefox and Super+F for the file manager, plus Print and
+   Shift+Print for screenshots and Super+L to lock.
 
 ## Configs
 

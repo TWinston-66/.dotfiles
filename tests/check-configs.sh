@@ -17,7 +17,7 @@ if [ "${1:-}" = --rebuild ] || ! podman image exists "$IMAGE"; then
   if ! podman build -t "$IMAGE" - >"$log" 2>&1 <<CONTAINERFILE
 FROM registry.fedoraproject.org/fedora:$FEDORA
 RUN dnf install -y dnf5-plugins && dnf copr enable -y $COPR && \
-    dnf install -y hyprland hypridle hyprlock mako fuzzel ShellCheck lua jq && dnf clean all
+    dnf install -y hyprland hypridle hyprlock hyprpaper mako fuzzel ShellCheck lua jq && dnf clean all
 CONTAINERFILE
   then
     tail -n 30 "$log"
@@ -53,7 +53,7 @@ result $? "fuzzel accepts fuzzel.ini"
 
 # These read their configs before connecting to Wayland, which isn't there, and report
 # errors first.
-for prog in hypridle hyprlock; do
+for prog in hypridle hyprlock hyprpaper; do
   out="$(timeout 5 "$prog" 2>&1)"
   ! grep -q "Config has errors" <<<"$out"
   result $? "$prog accepts $prog.conf"

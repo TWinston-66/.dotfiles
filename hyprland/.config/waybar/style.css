@@ -1,20 +1,46 @@
-/* Gruvbox Material, blue accent, in the Symbols Nerd Font upstream.sh installs for icons. */
+/* Gruvbox Material, in the Symbols Nerd Font upstream.sh installs for icons. Islands: each
+   group floats in its own rounded box over the wallpaper; the clock has a yellow outline, and
+   the focused workspace is blue. */
 * {
   font-family: "Noto Sans", "Symbols Nerd Font";
-  font-size: 13px;
+  font-size: 16px; /* fuzzel's 12 pt */
   min-height: 0;
 }
 
 window#waybar {
-  background: #282828;
+  background: transparent;
   color: #d4be98;
-  border-bottom: 1px solid #3c3836;
+}
+
+#workspaces,
+#window,
+#clock,
+#tray,
+#pulseaudio,
+#backlight,
+#power-profiles-daemon,
+#battery {
+  padding: 0 12px;
+  background: #32302f;
+  border: 1px solid #45403d;
+  border-radius: 10px;
+}
+
+/* No empty island when no window has focus. */
+window#waybar.empty #window {
+  background: transparent;
+  border: none;
+}
+
+#workspaces {
+  padding: 0 4px;
 }
 
 #workspaces button {
   padding: 0 8px;
+  margin: 4px 1px;
   color: #a89984;
-  border-radius: 0;
+  border-radius: 8px;
 }
 
 #workspaces button.active {
@@ -27,14 +53,9 @@ window#waybar {
   background: #ea6962;
 }
 
-#window,
-#clock,
-#tray,
-#pulseaudio,
-#backlight,
-#power-profiles-daemon,
-#battery {
-  padding: 0 10px;
+#clock {
+  border-color: #d8a657;
+  font-weight: bold;
 }
 
 #pulseaudio.muted {

@@ -17,6 +17,15 @@ hl.monitor({
     scale    = "auto",
 })
 
+-- Except where that is too large: the x86 laptop's panel (1920x1200, 340 mm wide) at KDE's
+-- scale of 1, in place of Hyprland's 1.5.
+hl.monitor({
+    output   = "desc:LG Display 0x07A8",
+    mode     = "preferred",
+    position = "auto",
+    scale    = 1,
+})
+
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -25,6 +34,7 @@ hl.monitor({
 local terminal    = "ghostty"
 local fileManager = "dolphin"
 local menu        = "fuzzel"
+local browser     = "firefox"
 
 
 -------------------
@@ -40,6 +50,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME XCURSOR_THEME XCURSOR_SIZE"
         .. " && systemctl --user start hyprland-session.target"
         .. " && systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("hyprpaper")
     hl.exec_cmd("waybar")
     hl.exec_cmd("mako")
     hl.exec_cmd("hypridle")
@@ -70,7 +81,7 @@ hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.config({
     general = {
         gaps_in  = 5,
-        gaps_out = 20,
+        gaps_out = 10, -- as wide as the gap between two windows (5 on each)
 
         border_size = 2,
 
@@ -169,7 +180,8 @@ hl.config({
 ----  MISC  ----
 ----------------
 
--- A plain Gruvbox background, in place of the default wallpapers and logo.
+-- Gruvbox's background, in place of the default wallpapers and logo, until hyprpaper
+-- draws the wallpaper (hyprpaper.conf).
 hl.config({
     misc = {
         force_default_wallpaper = 0,
@@ -231,13 +243,14 @@ hl.gesture({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+hl.bind("ALT + space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 
