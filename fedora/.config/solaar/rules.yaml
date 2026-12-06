@@ -1,0 +1,11 @@
+%YAML 1.3
+# The mouse's Forward and Back buttons turn the sound up and down, as the volume keys: the
+# desktop's own binds for them do the rest. the setup diverts the buttons to Solaar.
+---
+- Key: [Forward Button, pressed]
+- KeyPress: XF86_AudioRaiseVolume
+...
+---
+- Key: [Back Button, pressed]
+- KeyPress: XF86_AudioLowerVolume
+...

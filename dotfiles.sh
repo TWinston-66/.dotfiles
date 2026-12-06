@@ -93,6 +93,7 @@ setup_fedora() {
   stow_packages
   launcher_hide
   tailscale_setup
+  solaar_setup
 
   install_tpm
   set_default_shell
@@ -150,6 +151,28 @@ tailscale_setup() {
   sudo tailscale set --accept-routes --operator="$USER"
   systemctl --user daemon-reload
   systemctl --user enable --now tailscale-systray
+}
+
+# The MX Master's Back and Forward buttons go to Solaar instead of acting as themselves, so
+# the rules stowed for it (fedora/.config/solaar/rules.yaml) turn them into the volume keys.
+# Solaar keeps the setting in its config and puts it back whenever the mouse connects. A
+# Solaar already running would put back its own copy instead, so it's stopped first and
+# started again.
+solaar_setup() {
+  local running=0 button
+  if pgrep -x solaar >/dev/null; then
+    running=1
+    pkill -x solaar
+    sleep 1
+  fi
+  log_step "Sending the mouse's Back and Forward buttons to Solaar"
+  for button in "Back Button" "Forward Button"; do
+    if ! solaar config "MX Master 3" divert-keys "$button" Diverted >/dev/null 2>&1; then
+      log_info "The MX Master 3 isn't connected, so its buttons stay as they are"
+      break
+    fi
+  done
+  if [ "$running" -eq 1 ]; then setsid -f solaar --window=hide >/dev/null 2>&1; fi
 }
 
 sudo_keepalive() {
