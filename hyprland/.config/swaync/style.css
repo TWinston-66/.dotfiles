@@ -17,6 +17,8 @@
   --border-radius: 10px;
   --font-size-body: 14px;
   --font-size-summary: 15px;
+  /* swaync's 64 px pictures fill the whole card, out to its rounded corners. */
+  --notification-icon-size: 48px;
 }
 
 * {
@@ -31,4 +33,9 @@
 
 .notification-row .notification-background .notification.critical {
   border-color: #ea6962;
+}
+
+/* The app's picture sits inside the card, clear of its rounded corners. */
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+  margin: 8px 12px 8px 8px;
 }
