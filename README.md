@@ -28,7 +28,7 @@
 Everything that takes colours wears Gruvbox Material with a blue accent: Ghostty, tmux,
 the prompt, fzf, syntax highlighting, delta, bat, lazygit, btop, Zed, the macOS accent,
 KDE Plasma, and on Hyprland its borders, Waybar, notifications, fuzzel, hyprlock and Qt apps.
-fastfetch takes Ghostty's palette, so it matches without a config.
+fastfetch names its colours rather than giving hex, so it takes Ghostty's palette too.
 
 Runs on Apple Silicon Macs and on Fedora (x86 or Asahi) with KDE Plasma or Hyprland.
 
@@ -98,7 +98,7 @@ point, and either way can be switched back.
 
 ## Configs
 
-bat, btop, ghostty, git, gitmux, lazygit, pi, sesh, ssh, starship, tealdeer, tmux, zed
+bat, btop, fastfetch, ghostty, git, gitmux, lazygit, pi, sesh, ssh, starship, tealdeer, tmux, zed
 and zsh, each a Stow package laid out like `$HOME`. The `macos` and `fedora` packages
 hold the few files that differ by OS (Ghostty's keys, the LaTeX viewer, KDE's colour
 scheme), and only the current OS's is linked. The `asahi` package, linked on Fedora Asahi

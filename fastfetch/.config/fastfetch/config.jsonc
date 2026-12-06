@@ -1,0 +1,52 @@
+// Gruvbox Material through Ghostty's palette: colours are named, not hex, so they're the
+// terminal's own. Keys carry Nerd Font icons, which Ghostty draws without a patched font.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    // The OS's own logo (Fedora, Fedora Asahi Remix or macOS) in its own colours.
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "blue", "title": "blue", "output": "default" },
+    "key": { "width": 14 },
+    "size": { "binaryPrefix": "jedec", "ndigits": 1 },
+    "percent": { "type": ["num", "num-color"], "color": { "green": "green", "yellow": "yellow", "red": "red" } },
+    "bar": { "width": 10, "char": { "elapsed": "■", "total": "·" } },
+    "temp": { "unit": "C" }
+  },
+  "modules": [
+    "break",
+    { "type": "title", "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}" },
+    { "type": "custom", "format": "{#90}──────────────────────────────" },
+    { "type": "os", "key": "󰣛 os", "format": "{pretty-name}" },
+    { "type": "kernel", "key": "󰌽 kernel", "format": "{release}" },
+    { "type": "uptime", "key": "󰅐 uptime" },
+    // Whichever managers have packages (rpm and Flatpak, or Homebrew), each family one count.
+    { "type": "packages", "key": "󰏖 packages", "combined": true },
+    { "type": "de", "key": "󰧨 desktop", "format": "{pretty-name} {version}" },
+    { "type": "wm", "key": "󰕮 wm", "format": "{pretty-name} {version}" },
+    { "type": "shell", "key": "󰆍 shell", "format": "{pretty-name} {version}" },
+    // In tmux, fastfetch finds tmux as the terminal, so it asks tmux what its client runs in
+    // (the terminal's own answer, as "ghostty 1.4.0-2.fc44"); outside, the terminal says itself.
+    // The font line shows only outside tmux, where fastfetch can tell the terminal.
+    {
+      "type": "command",
+      "key": "󰞷 terminal",
+      "text": "if [ -n \"$TMUX\" ]; then tmux display -p '#{client_termtype}'; else echo \"$TERM_PROGRAM $TERM_PROGRAM_VERSION\"; fi | sed 's/-[^ ]*$//' | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }'"
+    },
+    { "type": "terminalfont", "key": "󰉶 font", "format": "{name} {size}pt" },
+    { "type": "custom", "format": "{#90}──────────────────────────────" },
+    { "type": "host", "key": "󰌢 host", "format": "{name}" },
+    { "type": "cpu", "key": "󰻠 cpu", "format": "{name} ({cores-logical}) @ {freq-max}" },
+    { "type": "gpu", "key": "󰢮 gpu", "format": "{name}", "hideType": "none" },
+    { "type": "display", "key": "󰍹 display", "format": "{width}×{height} @ {refresh-rate} Hz" },
+    { "type": "memory", "key": "󰍛 memory", "format": "{used} / {total}  {percentage}" },
+    // On macOS, / shares its APFS container's free space, so its used size is the container's.
+    { "type": "disk", "key": "󰋊 disk", "folders": "/", "format": "{size-used} / {size-total}  {size-percentage}" },
+    { "type": "battery", "key": "󰁹 battery", "format": "{capacity}  {status}" },
+    "break",
+    // The palette's six colours in order (the colors module's circles run backwards).
+    { "type": "custom", "format": "{#31}●  {#32}●  {#33}●  {#34}●  {#35}●  {#36}●" }
+  ]
+}
