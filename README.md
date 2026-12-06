@@ -62,7 +62,8 @@ point, and either way can be switched back.
 
 0. For Hyprland, installs it from COPR `nett00n/hyprland` with `packages/fedora-hyprland.txt`
    (Waybar, SwayNotificationCenter, fuzzel, hyprlock, hypridle and the rest), and greetd with tuigreet as
-   the login screen, in Gruvbox Material (`greetd/tuigreet-gruvbox`). Plasma is removed during
+   the login screen, in Gruvbox Material (`greetd/tuigreet-gruvbox`), greeting you and showing
+   the date and time as the lock screen does. Plasma is removed during
    the next boot, as dnf's offline transaction, keeping what `packages/common.txt`, `packages/fedora.txt` and
    `packages/fedora-kde-keep.txt` name (Dolphin, Okular, fonts, Xwayland and a few
    services). Choosing KDE again reinstalls its groups and removes Hyprland's packages,

@@ -3,8 +3,8 @@
 # tuigreet in Gruvbox Material, as greetd's login screen. The Linux console has only 16
 # colours, so this VT's palette is set first to Ghostty's Gruvbox Material (ESC ] P, then
 # the colour's number in hex and its RGB), and tuigreet's theme picks from those by name:
-# a blue border and prompts as on hyprlock, yellow for the clock and keys as on Waybar,
-# the rest in the foreground and grey on the background. Installed to /usr/local/bin by
+# a blue border and prompts as on hyprlock, yellow for the greeting (as on hyprlock) and
+# the clock and keys (as on Waybar), the rest in the foreground and grey on the background. Installed to /usr/local/bin by
 # lib/desktop.sh, where greetd (confined by SELinux) may run it.
 
 printf '\033]P0282828\033]P1ea6962\033]P2a9b665\033]P3d8a657'
@@ -14,7 +14,27 @@ printf '\033]PC7daea3\033]PDd3869b\033]PE89b482\033]PFddc7a1'
 # Clears the screen to the new background.
 printf '\033[2J\033[H'
 
-exec tuigreet --time --asterisks --remember --remember-user-session \
+# A greeting as on the lock screen (lock-info greeting): good morning, afternoon or
+# evening, with the first name of whoever logged in last (tuigreet remembers them in
+# greetd's state folder), worked out each time the login screen comes up.
+hour="$(date +%H)"
+hour="${hour#0}"
+if [ "$hour" -lt 5 ]; then part=night
+elif [ "$hour" -lt 12 ]; then part=morning
+elif [ "$hour" -lt 18 ]; then part=afternoon
+else part=evening; fi
+greeting="Good $part"
+user="$(cat /var/lib/greetd/tuigreet-lastuser 2>/dev/null)"
+if [ -n "$user" ]; then
+  name="$(getent passwd "$user" | cut -d: -f5 | cut -d, -f1 | cut -d' ' -f1)"
+  name="${name:-$user}"
+  first="$(printf '%s' "$name" | cut -c1 | tr '[:lower:]' '[:upper:]')"
+  greeting="$greeting, $first$(printf '%s' "$name" | cut -c2-)"
+fi
+
+# The date and time as the lock screen shows them, its date beside the 24-hour clock.
+exec tuigreet --time --time-format '%A, %B %-d  ·  %H:%M' --greeting "$greeting" \
+  --asterisks --remember --remember-user-session \
   --sessions /usr/share/wayland-sessions \
-  --theme 'container=black;border=blue;title=yellow;greet=gray;text=gray;prompt=blue;input=gray;time=yellow;action=darkgray;button=yellow' \
+  --theme 'container=black;border=blue;title=yellow;greet=yellow;text=gray;prompt=blue;input=gray;time=yellow;action=darkgray;button=yellow' \
   "$@"
