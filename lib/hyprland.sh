@@ -2,26 +2,11 @@
 
 set -euo pipefail
 
-# Hyprland's settings beyond the stowed configs in the hyprland package: the theme for GTK
-# and Qt apps, the KDE apps' settings, and a check of the config by Hyprland itself.
+# Hyprland's settings beyond the stowed configs in the hyprland package: the theme for Qt
+# apps, fuzzel's icons, and a check of the config by Hyprland itself. None needs a Hyprland
+# session, so they're applied from either desktop. GTK's theme is gtk_setup's, for both.
 hyprland_setup() {
   log_step "Applying Hyprland settings"
-
-  ### GTK ###
-  # adw-gtk3, dark, with the Gruvbox Plus icons and the Gruvbox Capitaine cursor. The
-  # Gruvbox colours come from the gtk.css the hyprland package stows, which libadwaita
-  # apps read too; teal is the system accent nearest its blue, for apps that don't.
-  gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
-  gsettings set org.gnome.desktop.interface accent-color teal
-  gsettings set org.gnome.desktop.interface color-scheme prefer-dark
-  gsettings set org.gnome.desktop.interface icon-theme Gruvbox-Plus-Dark
-  gsettings set org.gnome.desktop.interface cursor-theme "Capitaine Cursors (Gruvbox)"
-
-  # Flatpak apps see gtk-4.0/gtk.css only when let in, both to the folder and to the repo
-  # its stowed link points into.
-  flatpak override --user \
-    --filesystem=xdg-config/gtk-4.0:ro \
-    --filesystem="$DOTFILES_DIR/hyprland/.config/gtk-4.0:ro"
 
   ### QT ###
   # Breeze in the Gruvbox palette the hyprland package stows into qt6ct/colors, with the
@@ -43,9 +28,6 @@ CONF
 
   ### LAUNCHER ICONS ###
   launcher_icons_setup
-
-  ### KDE APPS ###
-  kde_apps_setup
 
   ### CONFIG CHECK ###
   # Hyprland reads hyprland.lua on its own, so a mistake shows up only at login. It's

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://www.apple.com/macos"><img src="https://img.shields.io/badge/macOS_(Apple_Silicon)-Homebrew-D8A657?style=flat-square&labelColor=32302F&logo=apple&logoColor=D4BE98" alt="macOS with Homebrew"></a>
-  <a href="https://fedoraproject.org/kde/"><img src="https://img.shields.io/badge/Fedora_KDE_or_Hyprland-dnf_%2B_Flathub-7DAEA3?style=flat-square&labelColor=32302F&logo=fedora&logoColor=D4BE98" alt="Fedora with KDE Plasma or Hyprland, dnf and Flathub"></a>
+  <a href="https://fedoraproject.org/kde/"><img src="https://img.shields.io/badge/Fedora_KDE_and_Hyprland-dnf_%2B_Flathub-7DAEA3?style=flat-square&labelColor=32302F&logo=fedora&logoColor=D4BE98" alt="Fedora with KDE Plasma and Hyprland, dnf and Flathub"></a>
   <a href="https://www.gnu.org/software/stow/"><img src="https://img.shields.io/badge/linked%20with-GNU%20Stow-89B482?style=flat-square&labelColor=32302F" alt="GNU Stow"></a>
   <a href="https://github.com/TWinston-66/.dotfiles/releases"><img src="https://img.shields.io/github/v/release/TWinston-66/.dotfiles?style=flat-square&color=A9B665&labelColor=32302F" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-D3869B?style=flat-square&labelColor=32302F" alt="MIT license"></a>
@@ -27,11 +27,11 @@
 
 Everything that takes colours wears Gruvbox Material with a blue accent: Ghostty, tmux,
 the prompt, fzf, syntax highlighting, delta, bat, lazygit, btop, Zed, the macOS accent,
-KDE Plasma, and on Hyprland its borders, Waybar, notifications, fuzzel, hyprlock, GTK and Qt apps
-and the wallpapers, recoloured to the palette.
+KDE Plasma, GTK apps, and on Hyprland its borders, Waybar, notifications, fuzzel, hyprlock,
+Qt apps and the wallpapers, recoloured to the palette.
 fastfetch names its colours rather than giving hex, so it takes Ghostty's palette too.
 
-Runs on Apple Silicon Macs and on Fedora (x86 or Asahi) with KDE Plasma or Hyprland.
+Runs on Apple Silicon Macs and on Fedora (x86 or Asahi) with KDE Plasma and Hyprland side by side.
 
 ## Install
 
@@ -56,18 +56,14 @@ This clones the repo to `~/.dotfiles` (override with `DOTFILES_DIR`) and runs
 
 **On Fedora**
 
-It first asks which desktop to use, KDE Plasma or Hyprland (the current one is the
-default; `DOTFILES_DESKTOP=kde` or `hyprland` answers ahead). Fedora KDE is the starting
-point, and either way can be switched back.
+Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
 
-0. For Hyprland, installs it from COPR `nett00n/hyprland` with `packages/fedora-hyprland.txt`
-   (Waybar, SwayNotificationCenter, fuzzel, hyprlock, hypridle and the rest), and greetd with tuigreet as
-   the login screen, in Gruvbox Material (`greetd/tuigreet-gruvbox`), greeting you and showing
-   the date and time as the lock screen does. Plasma is removed during
-   the next boot, as dnf's offline transaction, keeping what `packages/common.txt`, `packages/fedora.txt` and
-   `packages/fedora-kde-keep.txt` name (Dolphin, Okular, fonts, Xwayland and a few
-   services). Choosing KDE again reinstalls its groups and removes Hyprland's packages,
-   leaving greetd installed but disabled.
+0. Installs Hyprland from COPR `nett00n/hyprland` with `packages/fedora-hyprland.txt`
+   (Waybar, SwayNotificationCenter, fuzzel, hyprlock, hypridle and the rest), and greetd with
+   tuigreet as the login screen from the next boot, in Gruvbox Material
+   (`greetd/tuigreet-gruvbox`), greeting you and showing the date and time as the lock screen
+   does. It lists both sessions (F3 picks one) and remembers the last. A machine an earlier
+   version left with Hyprland alone gets Plasma back.
 1. Upgrades the system with dnf and Flatpak, installs `packages/common.txt` and `packages/fedora.txt` with dnf
    (Ghostty and gping from COPR) and `packages/flathub.txt` from Flathub, removes the Fedora KDE apps in
    `packages/fedora-remove.txt` (KDE PIM, games, chat, remote desktop and a few
@@ -76,19 +72,23 @@ point, and either way can be switched back.
    sesh, gitmux, Zed, the Symbols Nerd Font, the Gruvbox Plus icons, Claude Code, pi,
    Criterion, credentialsd for passkeys in Firefox, LibrePods for AirPods (with BlueZ's
    experimental interfaces on, so it notices them nearby), gowall, and for Hyprland, awww.
+   The Capitaine cursors in Gruvbox are the cursor on both desktops.
 3. Installs the udev rule that lets Chromium reach the keyboard for VIA.
 4. Copies the SSH key from the drive labelled `DB`, if it's plugged in, links the configs
    with Stow, installs tmux's plugins and sets zsh as the login shell. Apps you never open
    from a launcher (TeX Live's viewers, crash reporters, LibreOffice Math and Draw and a
    few more) are hidden from it, though they still open their files.
-5. On KDE, applies its settings: the Gruvbox Material colours and icons, the 4K external at 60 Hz
+5. Sets the Gruvbox theme for GTK apps on both desktops (adw-gtk3, coloured by a stowed
+   `gtk.css` that libadwaita apps and Flatpaks read too, which Plasma's own GTK module is
+   kept from replacing with Breeze), and Dolphin, Ghostty as the terminal and Okular's jump
+   back to Zed for the KDE apps.
+   From a Plasma session, applies its settings (from Hyprland, they wait for a run from
+   Plasma): the Gruvbox Material colours, icons and cursor, the 4K external at 60 Hz
    and 1.25 scale, key repeat, natural scrolling, no hot corner, Meta+Up to maximize,
    Dolphin, Spectacle, a 24-hour clock, the panel's Fedora launcher icon, pinned apps,
-   Solaar and the battery percentage, Ghostty as the terminal and Okular's jump back to Zed.
-   On Hyprland, sets the Gruvbox theme for GTK apps (adw-gtk3, coloured by a stowed
-   `gtk.css` that libadwaita apps and Flatpaks read too) and Qt apps (through qt6ct), full-colour
-   Gruvbox Plus icons for fuzzel, the same Dolphin, Ghostty and Okular settings, and checks
-   `hyprland.lua` with Hyprland itself.
+   Solaar and the battery percentage.
+   For Hyprland, sets the Gruvbox theme for Qt apps (through qt6ct), full-colour Gruvbox Plus
+   icons for fuzzel, and checks `hyprland.lua` with Hyprland itself.
    Its keybindings are Hyprland's defaults, except Alt+Space for the launcher, Super+T for
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
    screenshot of a region, marked up in Satty, Shift+Print to record the screen without sound
@@ -116,9 +116,10 @@ bat, btop, fastfetch, ghostty, git, gitmux, lazygit, pi, sesh, ssh, starship, te
 and zsh, each a Stow package laid out like `$HOME`. The `macos` and `fedora` packages
 hold the few files that differ by OS (Ghostty's keys, the LaTeX viewer, KDE's colour
 scheme), and only the current OS's is linked. The `asahi` package, linked on Fedora Asahi
-alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, the `kde` or
-`hyprland` package of the chosen desktop is linked too (Hyprland's config, Waybar, swaync,
-fuzzel, hyprlock, hypridle, GTK's colours, gowall's Gruvbox theme, and the screenshot, power menu,
+alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, GTK's colours
+are in the `fedora` package, and the `kde` and `hyprland` packages are linked too (Plasma's
+login script that clears the variables Hyprland leaves in systemd's environment, Hyprland's
+config, Waybar, swaync, fuzzel, hyprlock, hypridle, gowall's Gruvbox theme, and the screenshot, power menu,
 sound output, night light and wallpaper scripts). Pictures in `~/Pictures/Wallpapers` take
 turns as the wallpaper and lock screen, a new one each login, drawn by awww, which grows
 the next one out from the cursor when Waybar's wallpaper button is clicked. gowall
@@ -139,8 +140,8 @@ Bumping `VERSION` on `main` publishes a GitHub release.
 
 ```sh
 tests/check-configs.sh   # ShellCheck, and Hyprland and its tools (Waybar, fuzzel, swaync, hypr*) read their configs
-tests/stow.sh            # links come and go with the desktop, in a throwaway HOME
-tests/desktop-switch.sh  # KDE to Hyprland and back, in a Fedora KDE container
+tests/stow.sh            # both desktops' links, in a throwaway HOME
+tests/desktops.sh        # both desktops installed, from Fedora KDE or Hyprland alone, in a Fedora KDE container
 ```
 
 The first and last run in rootless podman containers, built on first use (`--rebuild`

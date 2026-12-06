@@ -1,5 +1,4 @@
-# Hyprland and what stands in for Plasma's parts around it. Installed when Hyprland is the
-# desktop, and removed again when switching back to KDE.
+# Hyprland and what stands in for Plasma's parts around it, installed alongside Plasma.
 
 hyprland # COPR nett00n/hyprland, as are the hypr* tools, its portal and waybar
 hyprlock # lock screen
@@ -28,6 +27,5 @@ network-manager-applet # network, in the tray
 blueman # Bluetooth, in the tray
 pavucontrol # sound
 qt6ct # Qt apps' theme outside Plasma
-adw-gtk3-theme # GTK 3 apps in libadwaita's look, which gtk.css colours
-# greetd and tuigreet, the login screen, are installed by desktop.sh, which keeps them when
-# switching back (removing greetd would stop it, and the session it started).
+adw-gtk3-theme # GTK 3 apps in libadwaita's look, which gtk.css colours, on both desktops
+# greetd and tuigreet, the login screen for both desktops, are installed by desktop.sh.

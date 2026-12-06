@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 
-# Tests the switch between KDE and Hyprland (lib/desktop.sh) in a rootless podman container
-# made to look like Fedora KDE: its groups, its identity package and packages/fedora.txt
-# (without TeX Live, which is only big). The image is built once and reused; pass --rebuild
-# to build it again. Nothing on the host changes.
+# Tests installing both desktops (lib/desktop.sh) in a rootless podman container made to
+# look like Fedora KDE: its groups, its identity package, Plasma's login screen as the
+# display manager and packages/fedora.txt (without TeX Live, which is only big). The image
+# is built once and reused; pass --rebuild to build it again. Nothing on the host changes.
 
 set -euo pipefail
 
@@ -22,6 +22,7 @@ FROM registry.fedoraproject.org/fedora:$FEDORA
 RUN dnf install -y dnf5-plugins && \
     dnf group install -y kde-desktop kde-apps kde-media kde-pim && \
     dnf swap -y fedora-release-identity-container fedora-release-identity-kde-desktop && \
+    systemctl enable plasmalogin && \
     dnf copr enable -y atim/gping && dnf copr enable -y scottames/ghostty && \
     dnf clean all
 COPY pkgs.txt /pkgs.txt
@@ -36,5 +37,5 @@ fi
 
 # Downloads are kept in a volume, so later runs fetch only what's new since.
 podman run --rm -v "$DOTFILES_DIR":/dotfiles:ro,Z -v dotfiles-test-dnf-cache:/var/cache/libdnf5:Z \
-  "$IMAGE" bash -c 'echo keepcache=True >>/etc/dnf/dnf.conf && exec bash /dotfiles/tests/desktop-switch-inner.sh'
+  "$IMAGE" bash -c 'echo keepcache=True >>/etc/dnf/dnf.conf && exec bash /dotfiles/tests/desktops-inner.sh'
 

@@ -32,9 +32,8 @@ kde_setup() {
 
   ### THEME ###
   # Gruvbox Material, from the scheme the fedora package stows into color-schemes, with
-  # its blue as the accent (in place of any custom or wallpaper accent). GTK apps follow it
-  # through Breeze-GTK. Applying a scheme copies its colours into kdeglobals, so it's a
-  # command rather than a stowed kdeglobals.
+  # its blue as the accent (in place of any custom or wallpaper accent). Applying a scheme
+  # copies its colours into kdeglobals, so it's a command rather than a stowed kdeglobals.
   plasma-apply-colorscheme GruvboxMaterial 2>&1 | log_lines
   plasma-apply-colorscheme --accent-color '#7daea3' 2>&1 | log_lines
   # The Gruvbox Plus icons upstream.sh installs, through the helper System Settings uses,
@@ -45,6 +44,9 @@ kde_setup() {
     kwriteconfig6 --file kdeglobals --group Icons --key Theme Gruvbox-Plus-Dark
     log_info "Gruvbox Plus icons set; they take effect at the next login"
   fi
+  # The Gruvbox Capitaine cursor, as on Hyprland.
+  plasma-apply-cursortheme "Capitaine Cursors (Gruvbox)" 2>&1 | log_lines ||
+    log_err "Couldn't apply the Capitaine cursor; set it in System Settings > Colors & Themes"
 
   ### KEYBOARD ###
   # Held keys repeat (rather than offer accents), after 225 ms, 33 times a second: macOS's
@@ -237,11 +239,10 @@ kde_setup() {
   kwriteconfig6 --file spectaclerc --group ImageSave --key imageSaveLocation "file://$HOME/Documents/Screenshots/"
   kwriteconfig6 --file spectaclerc --group ImageSave --key preferredImageFormat PNG
   kwriteconfig6 --file spectaclerc --group ImageSave --key imageFilenameTemplate "shot <yyyy>-<MM>-<dd> at <HH>.<mm>.<ss>"
-
-  kde_apps_setup
 }
 
-# Settings for the KDE apps kept on Hyprland too, through kwriteconfig6, as for Plasma.
+# Settings for the KDE apps used on both desktops, through kwriteconfig6, as for Plasma.
+# Apart from kde_setup, since they need no Plasma session.
 kde_apps_setup() {
   ### DOLPHIN ###
   # One view for every folder (Dolphin's default), and that view: Details, hidden files

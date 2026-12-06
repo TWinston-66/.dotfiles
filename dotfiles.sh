@@ -65,13 +65,12 @@ setup_macos() {
 }
 
 setup_fedora() {
-  choose_desktop
   enable_copr atim/gping
   enable_copr scottames/ghostty
   dnf_upgrade
   dnf_install "$DOTFILES_DIR/packages/common.txt"
   dnf_install "$DOTFILES_DIR/packages/fedora.txt"
-  desktop_switch
+  desktops_install
   dnf_remove "$DOTFILES_DIR/packages/fedora-remove.txt"
   enable_service tailscaled
   install_udev_rules
@@ -90,7 +89,6 @@ setup_fedora() {
   install_awww
   install_capitaine_cursors
   bluez_experimental
-  desktop_finish
   install_ssh_key
   stow_packages
   launcher_hide
@@ -99,38 +97,46 @@ setup_fedora() {
 
   install_tpm
   set_default_shell
-  if [ "$DOTFILES_DESKTOP" = hyprland ]; then
-    hyprland_setup
-  elif [ -n "${DESKTOP_REBOOT:-}" ]; then
-    # Plasma is back, but this runs in Hyprland: its settings wait for a Plasma session.
-    KDE_SETUP_PENDING=1
-  else
+  gtk_setup
+  kde_apps_setup
+  hyprland_setup
+  # Plasma's settings go partly through the running Plasma, so they wait for a Plasma session.
+  if plasma_session; then
     kde_setup
+  else
+    KDE_SETUP_PENDING=1
   fi
 
   log_title "Done"
   log_ok "Machine configured. Follow steps below."
   log_info "1. Log out and back in for zsh to become your shell"
   log_info "2. Sign in to Tailscale: sudo tailscale up"
-  # dnf drops KDE's stored removal if anything changed the packages since it was stored.
-  if [ "${DESKTOP_REBOOT:-}" = offline ] && ! kde_removal_stored; then
-    log_err "KDE's stored removal went out of date; run ~/.dotfiles/dotfiles.sh again"
-    DESKTOP_REBOOT=""
+  local step=3
+  if [ -n "${GREETER_CHANGED:-}" ]; then
+    log_info "$step. Reboot for tuigreet's login screen, where F3 picks KDE Plasma or Hyprland"
+    step=$((step + 1))
   fi
-  case "${DESKTOP_REBOOT:-}" in
-  offline)
-    log_info "3. Reboot with sudo dnf offline reboot: KDE is removed during it, then"
-    log_info "   tuigreet logs you in to Hyprland"
-    ;;
-  plain)
-    log_info "3. Reboot into KDE, then run ~/.dotfiles/dotfiles.sh again to apply its settings"
-    ;;
-  *)
-    if [ "${KDE_SETUP_PENDING:-0}" -eq 1 ]; then
-      log_info "3. Reboot, then run ~/.dotfiles/dotfiles.sh again to apply the KDE settings"
+  if [ "${KDE_SETUP_PENDING:-0}" -eq 1 ]; then
+    if [ -n "${PLASMA_PID:-}" ]; then
+      log_info "$step. Reboot, then run ~/.dotfiles/dotfiles.sh again to apply the KDE settings"
+    else
+      log_info "$step. Log in to KDE Plasma, then run ~/.dotfiles/dotfiles.sh again to apply its settings"
     fi
-    ;;
-  esac
+  fi
+}
+
+# Whether Plasma is running for this user, found by plasmashell rather than by this
+# terminal's environment, which a tmux server started in a Hyprland session keeps after
+# logging in to Plasma. D-Bus reaches Plasma from anywhere, since the session bus is the
+# user's; what also talks to KWin (kscreen-doctor, and xrdb for the cursor) takes its
+# displays from plasmashell's environment. Sets PLASMA_PID.
+plasma_session() {
+  local var value
+  PLASMA_PID="$(pgrep -u "$UID" -o -x plasmashell)" || { PLASMA_PID=""; return 1; }
+  for var in WAYLAND_DISPLAY DISPLAY XAUTHORITY; do
+    value="$(tr '\0' '\n' <"/proc/$PLASMA_PID/environ" | sed -n "s/^$var=//p")"
+    if [ -n "$value" ]; then export "$var=$value"; fi
+  done
 }
 
 install_xcode_clt() {
@@ -147,12 +153,21 @@ install_xcode_clt() {
 # package ships. The tray runs as this user, so this user is made Tailscale's operator,
 # which lets it connect and change settings without sudo. The routes and operator are
 # saved in tailscaled's prefs, so they hold through the sign-in after. It comes after
-# stow_packages, which links the tray's drop-in for the desktop, so systemd reloads first.
+# stow_packages, which links the tray's drop-ins, so systemd reloads first.
 tailscale_setup() {
   log_step "Setting up Tailscale"
   sudo tailscale set --accept-routes --operator="$USER"
   systemctl --user daemon-reload
-  systemctl --user enable --now tailscale-systray
+  # Started by graphical-session.target, which both desktops start at login, rather than by
+  # default.target (what enabling it does), which starts once a boot: logging out of one
+  # desktop stops the tray, and logging in to the other must start it again.
+  if [ -e "$HOME/.config/systemd/user/default.target.wants/tailscale-systray.service" ]; then
+    systemctl --user disable tailscale-systray 2>&1 | log_lines
+  fi
+  systemctl --user add-wants graphical-session.target tailscale-systray.service 2>&1 | log_lines
+  if systemctl --user is-active --quiet graphical-session.target; then
+    systemctl --user start --no-block tailscale-systray
+  fi
 }
 
 # The MX Master's Back and Forward buttons go to Solaar instead of acting as themselves, so

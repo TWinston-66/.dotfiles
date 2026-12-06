@@ -1,0 +1,7 @@
+# Blueman's tray applet stays off in Plasma, which has its own Bluetooth applet (Bluedevil);
+# Hyprland starts the applet itself, from hyprland.lua, so this hides only the autostart.
+[Desktop Entry]
+Type=Application
+Name=Blueman Applet
+Exec=blueman-applet
+Hidden=true
