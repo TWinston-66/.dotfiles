@@ -90,7 +90,8 @@ point, and either way can be switched back.
    `hyprland.lua` with Hyprland itself.
    Its keybindings are Hyprland's defaults, except Alt+Space for the launcher, Super+T for
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
-   screenshot of a region, marked up in Satty, Super+L to lock, Super+Ctrl+arrows to
+   screenshot of a region, marked up in Satty, Shift+Print to record the screen without sound
+   to `~/Videos/Recordings` (again, or the red dot in Waybar, to stop), Super+L to lock, Super+Ctrl+arrows to
    resize and Super+Ctrl+R to even it out again, Super+Enter for fullscreen,
    Super+Shift+arrows to swap windows, Super+V for the clipboard history (cliphist, in
    fuzzel; Shift+Delete forgets an entry) with Super+Shift+V to float a window, and Super+M for the power menu (lock,
@@ -102,7 +103,10 @@ point, and either way can be switched back.
    (middle-click toggles it). While anything plays, an island before the tray shows what
    (click to pause, scroll to skip, right-click for another player). Each workspace button shows an icon for each window on it. The
    sound mixer, Bluetooth, network settings, Solaar and file pickers float, and Firefox's
-   picture-in-picture is pinned to a corner. Right-clicking the volume picks the sound output, and
+   picture-in-picture is pinned to a corner. A window alone on its workspace fills it edge to
+   edge, without gaps, border or rounding, and windows without the focus are dimmed a little.
+   The cursor is Capitaine Cursors in Gruvbox. The lock screen greets you above the time and
+   date and shows the battery and what's playing, and the screen dims 30 seconds before it locks. Right-clicking the volume picks the sound output, and
    right-clicking the battery opens the power menu. Critical notifications warn at 20%, 10% and
    5% battery, before UPower turns the laptop off at 2%.
 

@@ -80,7 +80,10 @@ end)
 -------------------------------
 
 -- See https://wiki.hypr.land/configuring/core/environment-variables/
-hl.env("XCURSOR_THEME", "breeze_cursors")
+-- The cursor: Capitaine Cursors in Gruvbox, by Gruvbox Material's author (upstream.sh
+-- installs it), dark with a cream outline. Its cream sibling is "Capitaine Cursors
+-- (Gruvbox) - White".
+hl.env("XCURSOR_THEME", "Capitaine Cursors (Gruvbox)")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 -- Qt apps take their style, colours and icons from qt6ct (qt6ct/qt6ct.conf).
@@ -121,6 +124,11 @@ hl.config({
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
+
+        -- Windows without the focus are dimmed a little, so the focused one stands out
+        -- by more than its border.
+        dim_inactive = true,
+        dim_strength = 0.1,
 
         shadow = {
             enabled      = true,

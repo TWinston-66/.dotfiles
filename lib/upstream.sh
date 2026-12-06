@@ -236,6 +236,34 @@ install_librepods() {
   sed "s|^Exec=.*|Exec=$bin --start-minimized|" "$launcher" >"$HOME/.config/autostart/$id.desktop"
 }
 
+CAPITAINE_CURSORS_RELEASE=r5
+
+# Capitaine Cursors in Gruvbox (dark, and its cream White sibling), by Gruvbox Material's
+# author, from the GitHub release into ~/.local/share/icons, for Hyprland, which names
+# the dark one in hyprland.lua and hyprland.sh. Installed again only when
+# CAPITAINE_CURSORS_RELEASE changes, which a marker file records.
+install_capitaine_cursors() {
+  [ "$DOTFILES_DESKTOP" = hyprland ] || return 0
+  local icons="$HOME/.local/share/icons" theme tmp
+  if [ "$(cat "$icons/Capitaine Cursors (Gruvbox)/.version" 2>/dev/null)" = "$CAPITAINE_CURSORS_RELEASE" ]; then
+    log_info "Capitaine Cursors already installed"
+    return
+  fi
+
+  log_step "Installing Capitaine Cursors (Gruvbox) $CAPITAINE_CURSORS_RELEASE"
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/cursors.zip" \
+    "https://github.com/sainnhe/capitaine-cursors/releases/download/$CAPITAINE_CURSORS_RELEASE/Linux.zip"
+  mkdir -p "$icons"
+  for theme in "Capitaine Cursors (Gruvbox)" "Capitaine Cursors (Gruvbox) - White"; do
+    unzip -q "$tmp/cursors.zip" "$theme/*" -d "$tmp"
+    rm -rf "${icons:?}/$theme"
+    mv "$tmp/$theme" "$icons/$theme"
+  done
+  echo "$CAPITAINE_CURSORS_RELEASE" >"$icons/Capitaine Cursors (Gruvbox)/.version"
+  rm -rf "$tmp"
+}
+
 AWWW_TAG=v0.12.1
 
 # awww, Hyprland's wallpaper (formerly swww), which fades and grows one picture into the
