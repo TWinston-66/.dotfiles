@@ -3,7 +3,7 @@
    its own. Each action has its own colour too, and fills with it while it's on. */
 * {
   font-family: "Noto Sans", "Symbols Nerd Font";
-  font-size: 16px; /* fuzzel's 12 pt */
+  font-size: 15px;
   min-height: 0;
 }
 
@@ -18,9 +18,9 @@ window#waybar {
 #tray,
 #pulseaudio,
 #backlight,
-#power-profiles-daemon,
+#custom-power-profile,
 #battery {
-  padding: 0 12px;
+  padding: 0 10px;
   background: #32302f;
   border: 1px solid #45403d;
   border-radius: 10px;
@@ -32,8 +32,8 @@ window#waybar {
 }
 
 #workspaces button {
-  padding: 0 8px;
-  margin: 4px 1px;
+  padding: 0 7px;
+  margin: 3px 1px;
   color: #a89984;
   border-radius: 8px;
 }
@@ -61,8 +61,8 @@ window#waybar {
 #custom-notifications,
 #idle_inhibitor,
 #custom-wallpaper {
-  padding: 0 8px;
-  margin: 4px 1px;
+  padding: 0 7px;
+  margin: 3px 1px;
   border-radius: 8px;
 }
 
@@ -122,7 +122,7 @@ window#waybar {
 #backlight.b90 { color: #d7824b; border-color: #d7824b; }
 #backlight.b100 { color: #e78a4e; border-color: #e78a4e; }
 
-#power-profiles-daemon {
+#custom-power-profile {
   color: #d3869b;
   border-color: #d3869b;
 }
@@ -159,4 +159,9 @@ window#waybar {
 tooltip {
   background: #32302f;
   border: 1px solid #7daea3;
+  border-radius: 10px;
+}
+
+tooltip label {
+  padding: 4px 6px;
 }
