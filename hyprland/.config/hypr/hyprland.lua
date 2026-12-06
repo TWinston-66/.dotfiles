@@ -26,6 +26,10 @@ hl.monitor({
     scale    = 1,
 })
 
+-- What differs by machine, from the asahi package (the MacBook's panel), if it's linked.
+local machine = os.getenv("HOME") .. "/.config/hypr/machine.lua"
+if io.open(machine) then dofile(machine) end
+
 
 ---------------------
 ---- MY PROGRAMS ----

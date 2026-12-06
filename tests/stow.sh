@@ -48,7 +48,7 @@ done
 echo "-- stowing on Fedora Asahi"
 DOTFILES_ASAHI=1 stow_packages >/dev/null
 check "the asahi package linked alongside the desktops'" \
-  'linked .config/ghostty/machine && linked .config/hypr/hyprland.lua'
+  'linked .config/ghostty/machine && linked .config/hypr/machine.lua && linked .config/hypr/hyprland.lua'
 check "the user's own hyprland.lua backed up" \
   'grep -qx mine "$(find "$HOME/.dotfiles-backup" -name hyprland.lua -type f | head -n 1)"'
 

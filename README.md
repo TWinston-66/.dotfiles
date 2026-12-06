@@ -116,7 +116,7 @@ bat, btop, fastfetch, ghostty, git, gitmux, lazygit, pi, sesh, ssh, starship, te
 and zsh, each a Stow package laid out like `$HOME`. The `macos` and `fedora` packages
 hold the few files that differ by OS (Ghostty's keys, the LaTeX viewer, KDE's colour
 scheme), and only the current OS's is linked. The `asahi` package, linked on Fedora Asahi
-alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, GTK's colours
+alone, holds Ghostty's smaller font size and Hyprland's scale for the MacBook's panel. On Fedora, GTK's colours
 are in the `fedora` package, and the `kde` and `hyprland` packages are linked too (Plasma's
 login script that clears the variables Hyprland leaves in systemd's environment, Hyprland's
 config, Waybar, swaync, fuzzel, hyprlock, hypridle, gowall's Gruvbox theme, and the screenshot, power menu,
