@@ -3,7 +3,8 @@
 # Records the screen, without sound, to ~/Videos/Recordings with a name like the
 # screenshots' ("recording <date> at <time>.mp4"). Shift+Print starts it: drag a region,
 # or click a monitor for all of it (Escape cancels). Shift+Print again, or clicking the
-# red dot it puts in Waybar, stops and saves it, and a notification offers to show it.
+# red dot it puts in Waybar, stops and saves it, and a notification offers to show it
+# for two minutes.
 #   record          starts recording, or stops the recording under way
 #   record status   prints the red dot for Waybar while recording, and nothing otherwise
 
@@ -42,7 +43,9 @@ wait "$recorder" || true
 pkill -RTMIN+10 -x waybar || true
 
 if [ -s "$file" ]; then
-  action="$(notify-send --app-name=Recording --icon=video-x-generic \
+  # notify-send waits for its button until the notification is closed, which the list
+  # can keep it from being for hours; after two minutes the button is let go.
+  action="$(timeout 120 notify-send --app-name=Recording --icon=video-x-generic \
     --action=show='Show in folder' "Recording saved" "${file##*/}")" || true
   [ "$action" != show ] || dolphin --select "$file" >/dev/null 2>&1 &
 else
