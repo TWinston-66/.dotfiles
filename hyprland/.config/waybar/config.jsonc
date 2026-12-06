@@ -17,8 +17,33 @@
   "modules-center": ["clock"],
   "modules-right": ["tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
 
+  // Each workspace's number, then an icon for each window on it (a plain window for apps not
+  // named here), so a full workspace says what's on it.
   "hyprland/workspaces": {
-    "format": "{id}",
+    "format": "{id} {windows}",
+    "format-window-separator": " ",
+    "window-rewrite-default": "󰘔",
+    "window-rewrite": {
+      "class<.*ghostty.*>": "󰊠",
+      "class<.*firefox.*>": "󰈹",
+      "class<.*[Tt]or [Bb]rowser.*>": "󰗹",
+      "class<.*chromium.*>": "󰊯",
+      "class<.*[Zz]ed.*>": "󰅩",
+      "class<.*dolphin.*>": "󰉋",
+      "class<.*okular.*>": "󰈦",
+      "class<.*kalgebra.*>": "󰡱",
+      "class<.*[Ee]volution.*>": "󰇮",
+      "class<.*transmission.*>": "󰇚",
+      "class<.*[Dd]iscord.*>": "󰙯",
+      "class<.*[Tt]elegram.*>": "",
+      "class<.*[Ss]hortwave.*>": "󰐹",
+      "class<.*[Ss]tremio.*>": "󰐌",
+      "class<.*[Cc]ryptomator.*>": "󰌾",
+      "class<.*drawio.*>": "󰒪",
+      "class<.*pavucontrol.*>": "󰕾",
+      "class<.*blueman.*>": "󰂯",
+      "class<.*satty.*>": "󰋩"
+    },
     "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
