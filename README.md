@@ -103,8 +103,7 @@ point, and either way can be switched back.
    (middle-click toggles it). While anything plays, an island before the tray shows what
    (click to pause, scroll to skip, right-click for another player). Each workspace button shows an icon for each window on it. The
    sound mixer, Bluetooth, network settings, Solaar and file pickers float, and Firefox's
-   picture-in-picture is pinned to a corner. A window alone on its workspace fills it edge to
-   edge, without gaps, border or rounding, and windows without the focus are dimmed a little.
+   picture-in-picture is pinned to a corner. Windows without the focus are dimmed a little.
    The cursor is Capitaine Cursors in Gruvbox. The lock screen greets you above the time and
    date and shows the battery and what's playing, and the screen dims 30 seconds before it locks. Right-clicking the volume picks the sound output, and
    right-clicking the battery opens the power menu. Critical notifications warn at 20%, 10% and
