@@ -21,6 +21,7 @@ transmission-qt
 chromium # Fedora's own, not Flathub's: VIA needs WebHID, which the sandbox blocks
 solaar # Logitech devices, in place of Logi Options+
 okular
+kalgebra # graphing calculator, 2D and 3D
 texlive-scheme-full # all of TeX Live, like MacTeX
 latexmk
 flatpak
