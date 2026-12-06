@@ -44,12 +44,14 @@ local browser     = "firefox"
 -- See https://wiki.hypr.land/configuring/core/autostart/
 -- The systemd user session gets Hyprland's environment, then hyprland-session.target
 -- starts graphical-session.target, which the portals and the polkit agent's unit need.
--- One command, so they never start without the environment. Waybar hosts the system
--- tray, which Tailscale's tray unit waits for.
+-- One command, so they never start without the environment. swaync starts as its unit, as
+-- the first notification would start it through D-Bus anyway, and a second swaync started
+-- beside the unit left it failing with "already running". Waybar hosts the system tray,
+-- which Tailscale's tray unit waits for.
 hl.on("hyprland.start", function ()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME XCURSOR_THEME XCURSOR_SIZE"
         .. " && systemctl --user start hyprland-session.target"
-        .. " && systemctl --user start hyprpolkitagent")
+        .. " && systemctl --user start hyprpolkitagent swaync")
     -- awww draws the wallpaper, and the wallpaper script fades in a new one from
     -- ~/Pictures/Wallpapers each login, once awww is up. By path, as the session's PATH
     -- doesn't have ~/.local/bin, where upstream.sh builds it.
@@ -65,7 +67,6 @@ hl.on("hyprland.start", function ()
     -- Critical notifications at 20%, 10% and 5% battery, before UPower turns it off at 2%.
     hl.exec_cmd("$HOME/.local/bin/battery-warn")
     hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("nm-applet --indicator")
     hl.exec_cmd("blueman-applet")
