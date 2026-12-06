@@ -27,7 +27,8 @@
 
 Everything that takes colours wears Gruvbox Material with a blue accent: Ghostty, tmux,
 the prompt, fzf, syntax highlighting, delta, bat, lazygit, btop, Zed, the macOS accent,
-KDE Plasma, and on Hyprland its borders, Waybar, notifications, fuzzel, hyprlock and Qt apps.
+KDE Plasma, and on Hyprland its borders, Waybar, notifications, fuzzel, hyprlock, GTK and Qt apps
+and the wallpapers, recoloured to the palette.
 fastfetch names its colours rather than giving hex, so it takes Ghostty's palette too.
 
 Runs on Apple Silicon Macs and on Fedora (x86 or Asahi) with KDE Plasma or Hyprland.
@@ -72,8 +73,8 @@ point, and either way can be switched back.
    utilities), and enables Tailscale with its tray icon (accepting advertised routes).
 2. Installs what Fedora doesn't package from upstream: starship, lazygit, lazydocker,
    sesh, gitmux, Zed, the Symbols Nerd Font, the Gruvbox Plus icons, Claude Code, pi,
-   Criterion, credentialsd for passkeys in Firefox and LibrePods for AirPods (with BlueZ's
-   experimental interfaces on, so it notices them nearby).
+   Criterion, credentialsd for passkeys in Firefox, LibrePods for AirPods (with BlueZ's
+   experimental interfaces on, so it notices them nearby), gowall, and for Hyprland, awww.
 3. Installs the udev rule that lets Chromium reach the keyboard for VIA.
 4. Copies the SSH key from the drive labelled `DB`, if it's plugged in, links the configs
    with Stow, installs tmux's plugins and sets zsh as the login shell. Apps you never open
@@ -83,17 +84,21 @@ point, and either way can be switched back.
    and 1.25 scale, key repeat, natural scrolling, no hot corner, Meta+Up to maximize,
    Dolphin, Spectacle, a 24-hour clock, the panel's Fedora launcher icon, pinned apps,
    Solaar and the battery percentage, Ghostty as the terminal and Okular's jump back to Zed.
-   On Hyprland, sets the Gruvbox theme for GTK and Qt apps (through qt6ct), full-colour
+   On Hyprland, sets the Gruvbox theme for GTK apps (adw-gtk3, coloured by a stowed
+   `gtk.css` that libadwaita apps and Flatpaks read too) and Qt apps (through qt6ct), full-colour
    Gruvbox Plus icons for fuzzel, the same Dolphin, Ghostty and Okular settings, and checks
    `hyprland.lua` with Hyprland itself.
    Its keybindings are Hyprland's defaults, except Alt+Space for the launcher, Super+T for
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
    screenshot of a region, marked up in Satty, Super+L to lock, Super+Ctrl+arrows to
-   resize and Super+Ctrl+R to even it out again, and Super+M for the power menu (lock,
+   resize and Super+Ctrl+R to even it out again, Super+Enter for fullscreen,
+   Super+Shift+arrows to swap windows, and Super+M for the power menu (lock,
    sleep, log out, restart, shut down). Beside the workspaces, Waybar has buttons for do
    not disturb, the night light (hyprsunset), the notification list, which slides in from
    the right as on macOS (also Super+N), and a coffee cup that keeps the screens from
-   locking or turning off. Right-clicking the volume picks the sound output, and
+   locking or turning off. Each workspace button shows an icon for each window on it. The
+   sound mixer, Bluetooth, network settings, Solaar and file pickers float, and Firefox's
+   picture-in-picture is pinned to a corner. Right-clicking the volume picks the sound output, and
    right-clicking the battery opens the power menu.
 
 ## Configs
@@ -104,9 +109,12 @@ hold the few files that differ by OS (Ghostty's keys, the LaTeX viewer, KDE's co
 scheme), and only the current OS's is linked. The `asahi` package, linked on Fedora Asahi
 alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, the `kde` or
 `hyprland` package of the chosen desktop is linked too (Hyprland's config, Waybar, swaync,
-fuzzel, hyprlock, hypridle, hyprpaper and its wallpaper, and the screenshot, power menu,
+fuzzel, hyprlock, hypridle, GTK's colours, gowall's Gruvbox theme, and the screenshot, power menu,
 sound output, night light and wallpaper scripts). Pictures in `~/Pictures/Wallpapers` take
-turns as the wallpaper and lock screen, a new one each login. Rectangle's config is copied in rather than linked, since Rectangle
+turns as the wallpaper and lock screen, a new one each login, drawn by awww, which grows
+the next one out from the cursor when Waybar's wallpaper button is clicked. gowall
+recolours each to Gruvbox Material (kept in `~/.cache/wallpapers`); right-clicking the
+button turns that off or on. Rectangle's config is copied in rather than linked, since Rectangle
 imports and renames its file; KDE's settings are written with `kwriteconfig6` for the same
 reason.
 
