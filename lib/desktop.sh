@@ -266,22 +266,30 @@ greeter_use() {
 }
 
 # greetd runs tuigreet, which lists the installed sessions, remembers the last user and
-# their session, and shows the time. Fedora's tuigreet remembers them in greetd's own
-# /var/lib/greetd, which its package sets up, labels and owns. The config is written only
-# when it differs.
+# their session, and shows the time, in Gruvbox Material through greetd/tuigreet-gruvbox
+# (which sets the console's palette first). Fedora's tuigreet remembers them in greetd's own
+# /var/lib/greetd, which its package sets up, labels and owns. The launcher goes in
+# /usr/local/bin, labelled for running, where greetd under SELinux may run it. Each file is
+# written only when it differs.
 greetd_setup() {
-  local config
+  local config launcher=/usr/local/bin/tuigreet-gruvbox
   if ! rpm -q greetd tuigreet >/dev/null 2>&1; then
     log_step "Installing greetd and tuigreet"
     sudo dnf install -y greetd tuigreet
   fi
 
-  config="$(cat <<'EOT'
+  if ! cmp -s "$DOTFILES_DIR/greetd/tuigreet-gruvbox" "$launcher"; then
+    log_step "Installing tuigreet's Gruvbox launcher"
+    sudo install -m 755 "$DOTFILES_DIR/greetd/tuigreet-gruvbox" "$launcher"
+    sudo restorecon "$launcher" 2>/dev/null || true
+  fi
+
+  config="$(cat <<EOT
 [terminal]
 vt = 1
 
 [default_session]
-command = "tuigreet --time --asterisks --remember --remember-user-session --sessions /usr/share/wayland-sessions"
+command = "$launcher"
 user = "greetd"
 EOT
 )"

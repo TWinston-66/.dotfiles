@@ -61,10 +61,11 @@ point, and either way can be switched back.
 
 0. For Hyprland, installs it from COPR `nett00n/hyprland` with `packages/fedora-hyprland.txt`
    (Waybar, SwayNotificationCenter, fuzzel, hyprlock, hypridle and the rest), and greetd with tuigreet as
-   the login screen. Plasma is removed during the next boot, as dnf's offline transaction,
-   keeping what `packages/fedora.txt` and `packages/fedora-kde-keep.txt` name (Dolphin,
-   Okular, fonts, Xwayland and a few services). Choosing KDE again reinstalls its groups
-   and removes Hyprland's packages, leaving greetd installed but disabled.
+   the login screen, in Gruvbox Material (`greetd/tuigreet-gruvbox`). Plasma is removed during
+   the next boot, as dnf's offline transaction, keeping what `packages/fedora.txt` and
+   `packages/fedora-kde-keep.txt` name (Dolphin, Okular, fonts, Xwayland and a few
+   services). Choosing KDE again reinstalls its groups and removes Hyprland's packages,
+   leaving greetd installed but disabled.
 1. Upgrades the system with dnf and Flatpak, installs `packages/fedora.txt` with dnf
    (Ghostty and gping from COPR) and `packages/flathub.txt` from Flathub, removes the Fedora KDE apps in
    `packages/fedora-remove.txt` (KDE PIM, games, chat, remote desktop and a few

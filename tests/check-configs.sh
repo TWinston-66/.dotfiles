@@ -34,7 +34,7 @@ fails=0
 result() { if [ "$1" -eq 0 ]; then echo "PASS  $2"; else echo "FAIL  $2"; fails=$((fails + 1)); fi; }
 
 # SC2034: variables set in lib/ and read in dotfiles.sh, which ShellCheck sees one file at a time.
-shellcheck -x -s bash -S warning -e SC2034 dotfiles.sh bootstrap.sh lib/*.sh tests/*.sh hyprland/.local/bin/*
+shellcheck -x -s bash -S warning -e SC2034 dotfiles.sh bootstrap.sh lib/*.sh tests/*.sh hyprland/.local/bin/* greetd/*
 result $? "ShellCheck"
 
 luac -p hyprland/.config/hypr/hyprland.lua

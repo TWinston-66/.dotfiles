@@ -52,7 +52,7 @@ check "the reboot is the offline one" '[ "$DESKTOP_REBOOT" = offline ]'
 check "Plasma still installed until the reboot" 'installed plasma-workspace'
 check "Hyprland's packages installed" 'installed $(list fedora-hyprland.txt)'
 check "greetd is the display manager" '[ "$(display_manager)" = greetd ]'
-check "greetd runs tuigreet" 'grep -q "^command = \"tuigreet" /etc/greetd/config.toml'
+check "greetd runs tuigreet, in Gruvbox" 'grep -qx "command = \"/usr/local/bin/tuigreet-gruvbox\"" /etc/greetd/config.toml && cmp -s "$DOTFILES_DIR/greetd/tuigreet-gruvbox" /usr/local/bin/tuigreet-gruvbox'
 check "tuigreet can remember, in a folder greetd owns" '[ "$(stat -c %U /var/lib/greetd)" = greetd ]'
 check "basic identity in place of KDE's" '[ "$(identity)" = fedora-release-identity-basic ]'
 check "kept packages marked as installed on purpose" \
