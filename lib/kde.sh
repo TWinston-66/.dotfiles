@@ -254,9 +254,14 @@ kde_apps_setup() {
   kwriteconfig6 --file "$view" --group Dolphin --key SortFoldersFirst true
   kwriteconfig6 --file "$view" --group Settings --key HiddenFilesShown true
   kwriteconfig6 --file dolphinrc --group General --key ShowFullPathInTitlebar true
-  # Gruvbox Material in Dolphin's own colour setting, which outside Plasma it otherwise takes
-  # from qt6ct only in part, leaving it light.
-  kwriteconfig6 --file dolphinrc --group UiSettings --key ColorScheme GruvboxMaterial
+
+  ### COLOUR SCHEME ###
+  # Gruvbox Material in each app's own colour setting, for the apps that otherwise outside
+  # Plasma put KDE's default light scheme over qt6ct's palette. Ark and Gwenview don't.
+  local rc
+  for rc in dolphinrc kcalcrc okularrc; do
+    kwriteconfig6 --file "$rc" --group UiSettings --key ColorScheme GruvboxMaterial
+  done
 
   ### DEFAULT TERMINAL ###
   # Ghostty for "Open Terminal Here" and anything else KDE opens a terminal for.
