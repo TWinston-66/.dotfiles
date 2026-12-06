@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+
+# Dims the screen to a third of its brightness, 30 seconds before hypridle locks it, and
+# `idle-dim undo` puts back the brightness from before (brightnessctl keeps it).
+
+set -euo pipefail
+
+if [ "${1:-}" = undo ]; then
+  exec brightnessctl -q -r >/dev/null
+fi
+
+now="$(brightnessctl get)"
+brightnessctl -q -s set "$((now / 3 > 0 ? now / 3 : 1))"

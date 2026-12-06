@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+# Lines for the lock screen (hyprlock.conf), each printed for a label that runs it again
+# every so often:
+#   lock-info greeting   Good morning, afternoon or evening, with the first name
+#   lock-info battery    its icon and percentage, and charging or the time left
+#   lock-info media      what's playing, with a play or pause sign; nothing when nothing is
+
+set -uo pipefail
+
+case "${1:-}" in
+greeting)
+  hour="$(date +%-H)"
+  if [ "$hour" -lt 5 ]; then part="night"
+  elif [ "$hour" -lt 12 ]; then part="morning"
+  elif [ "$hour" -lt 18 ]; then part="afternoon"
+  else part="evening"; fi
+  name="$(getent passwd "$USER" | cut -d: -f5 | cut -d, -f1)"
+  name="${name%% *}"
+  name="${name:-$USER}"
+  echo "Good $part, ${name^}"
+  ;;
+battery)
+  info="$(upower -i /org/freedesktop/UPower/devices/DisplayDevice 2>/dev/null)" || exit 0
+  percent="$(awk '/^ *percentage:/ { sub(/%/, "", $2); print int($2) }' <<<"$info")"
+  state="$(awk '/^ *state:/ { print $2 }' <<<"$info")"
+  left="$(awk -F': *' '/^ *time to empty:/ { print $2 }' <<<"$info")"
+  [ -n "$percent" ] || exit 0
+  icons=(󰁺 󰁼 󰁾 󰂀 󰁹)
+  icon="${icons[$((percent >= 100 ? 4 : percent / 20))]}"
+  case "$state" in
+  charging) echo "󰂄  $percent%, charging" ;;
+  fully-charged) echo "󰁹  $percent%, charged" ;;
+  *) echo "$icon  $percent%${left:+, $left left}" ;;
+  esac
+  ;;
+media)
+  status="$(playerctl --player=playerctld status 2>/dev/null)" || exit 0
+  case "$status" in
+  Playing) sign="󰐊" ;;
+  Paused) sign="󰏤" ;;
+  *) exit 0 ;;
+  esac
+  IFS=$'\t' read -r title artist < <(playerctl --player=playerctld metadata \
+    --format $'{{ title }}\t{{ artist }}' 2>/dev/null)
+  line="$sign  ${title:-Unknown}${artist:+ — $artist}"
+  echo "${line:0:80}"
+  ;;
+esac
