@@ -17,7 +17,12 @@ if [ "${1:-}" = --rebuild ] || ! podman image exists "$IMAGE"; then
   if ! podman build -t "$IMAGE" - >"$log" 2>&1 <<CONTAINERFILE
 FROM registry.fedoraproject.org/fedora:$FEDORA
 RUN dnf install -y dnf5-plugins && dnf copr enable -y $COPR && \
-    dnf install -y hyprland hypridle hyprlock hyprpaper fuzzel ShellCheck lua jq && dnf clean all
+    dnf install -y hyprland hypridle hyprlock hyprpaper fuzzel ShellCheck lua jq gcc && dnf clean all
+# hyprlock aborts when it finds no Wayland display, and the host's systemd-coredump records
+# crashes from containers too, which Plasma then reports. Loaded into the hypr* tools below,
+# this has abort() exit with the same status instead, leaving no core dump behind.
+RUN printf '#include <unistd.h>\\nvoid abort(void) { _exit(134); }\\n' >/tmp/noabort.c && \
+    gcc -shared -fPIC -o /usr/local/lib64/noabort.so /tmp/noabort.c && rm /tmp/noabort.c
 CONTAINERFILE
   then
     tail -n 30 "$log"
@@ -57,7 +62,7 @@ result $? "fuzzel accepts menu.ini"
 # These read their configs before connecting to Wayland, which isn't there, and report
 # errors first.
 for prog in hypridle hyprlock hyprpaper; do
-  out="$(timeout 5 "$prog" 2>&1)"
+  out="$(LD_PRELOAD=/usr/local/lib64/noabort.so timeout 5 "$prog" 2>&1)"
   ! grep -q "Config has errors" <<<"$out"
   result $? "$prog accepts $prog.conf"
   grep -A3 "Config has errors" <<<"$out" || true
