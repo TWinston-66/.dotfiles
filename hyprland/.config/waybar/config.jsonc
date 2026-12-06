@@ -1,7 +1,7 @@
 // The bar along the top, in islands: workspaces and the actions on the left (do not
-// disturb, the night light, the notification list and staying awake), the 24-hour clock in
-// the middle, and on the right the system tray (Tailscale, network, Bluetooth, Solaar),
-// sound, brightness and the battery with its percentage. Right-clicking the sound picks the
+// disturb, the night light, the notification list, staying awake and the next wallpaper),
+// the 24-hour clock in the middle, and on the right the system tray (Tailscale, network,
+// Bluetooth, Solaar), sound, brightness and the battery with its percentage. Right-clicking the sound picks the
 // output, and right-clicking the battery opens the power menu.
 {
   "layer": "top",
@@ -22,10 +22,10 @@
     "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
-  // Each lights up blue while it's on.
+  // Each lights up blue while it's on, but for the wallpaper button, which only acts.
   "group/actions": {
     "orientation": "inherit",
-    "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "idle_inhibitor"]
+    "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "idle_inhibitor", "custom/wallpaper"]
   },
   // swaync's state, which it sends whenever it changes: dnd- in front while do not disturb
   // is on, and -notification at the end while there's any to read.
@@ -70,6 +70,12 @@
     "format-icons": { "activated": "󰅶", "deactivated": "󰛊" },
     "tooltip-format-activated": "Staying awake",
     "tooltip-format-deactivated": "Locks after 5 minutes idle"
+  },
+  // Another picture from ~/Pictures/Wallpapers, on the desktop and the lock screen.
+  "custom/wallpaper": {
+    "format": "󰸉",
+    "tooltip-format": "Next wallpaper",
+    "on-click": "$HOME/.local/bin/wallpaper next"
   },
   "clock": {
     "format": "{:%a %b %d  %H:%M}",

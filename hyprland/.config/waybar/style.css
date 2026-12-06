@@ -54,7 +54,8 @@ window#waybar {
 #custom-dnd,
 #custom-nightlight,
 #custom-notifications,
-#idle_inhibitor {
+#idle_inhibitor,
+#custom-wallpaper {
   padding: 0 8px;
   color: #a89984;
 }

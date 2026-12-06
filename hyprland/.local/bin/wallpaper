@@ -4,8 +4,8 @@
 # ~/Pictures/Wallpapers (PNG, JPEG, WebP or SVG, in subfolders too), never the last one
 # when there's a choice, and links it as ~/.local/state/wallpaper, which hyprpaper and
 # hyprlock both show. With the folder empty, the Fedora stripes this package stows.
-# Hyprland runs it at startup, before hyprpaper; run it again and restart hyprpaper for
-# another now.
+# Hyprland runs it at startup, before hyprpaper. `wallpaper next` (Waybar's wallpaper
+# button) picks another and has hyprpaper show it straight away.
 
 set -euo pipefail
 
@@ -31,3 +31,8 @@ else
 fi
 
 ln -sfn "$pick" "$LINK"
+
+if [ "${1:-}" = next ]; then
+  # Every monitor (the empty name before the comma), cropped to fill as in hyprpaper.conf.
+  hyprctl hyprpaper wallpaper ",$LINK,cover" >/dev/null
+fi
