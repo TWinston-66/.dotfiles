@@ -15,6 +15,7 @@ window#waybar {
 #workspaces,
 #actions,
 #clock,
+#mpris,
 #tray,
 #pulseaudio,
 #backlight,
@@ -102,6 +103,18 @@ window#waybar {
 }
 
 #tray {
+  border-color: #7c6f64;
+}
+
+/* What's playing, in the blue accent, greyed while paused. */
+#mpris {
+  color: #7daea3;
+  border-color: #7daea3;
+}
+
+#mpris.paused,
+#mpris.stopped {
+  color: #7c6f64;
   border-color: #7c6f64;
 }
 

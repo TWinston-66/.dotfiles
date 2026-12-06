@@ -55,6 +55,9 @@ hl.on("hyprland.start", function ()
     -- doesn't have ~/.local/bin, where upstream.sh builds it.
     hl.exec_cmd("$HOME/.local/bin/awww-daemon")
     hl.exec_cmd("$HOME/.local/bin/wallpaper")
+    -- playerctld keeps track of which media player was active last, for Waybar's media
+    -- island and the media keys.
+    hl.exec_cmd("playerctld daemon")
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")

@@ -1,6 +1,6 @@
 // The bar along the top, in islands: workspaces and the actions on the left (do not
 // disturb, the night light, the notification list, staying awake and the next wallpaper),
-// the 24-hour clock in the middle, and on the right the system tray (Tailscale, network,
+// the 24-hour clock in the middle, and on the right what's playing (while anything is), the system tray (Tailscale, network,
 // Bluetooth, Solaar), sound, brightness, the power profile and the battery with its percentage. Right-clicking the sound picks the
 // output, and right-clicking the battery opens the power menu.
 {
@@ -15,7 +15,7 @@
 
   "modules-left": ["hyprland/workspaces", "group/actions"],
   "modules-center": ["clock"],
-  "modules-right": ["tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
+  "modules-right": ["mpris", "tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
 
   // Each workspace's number, then an icon for each window on it (a plain window for apps not
   // named here), so a full workspace says what's on it.
@@ -107,6 +107,32 @@
   "clock": {
     "format": "{:%a %b %d  %H:%M}",
     "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  // What's playing, as the player active last (playerctld) says, only while there's a player:
+  // its icon, then the title and artist, dimmed with a pause sign while paused. Clicking
+  // plays or pauses, scrolling skips back or on, and right-clicking moves on to another
+  // player when more than one is open. Hovering shows the album and how far in it is.
+  "mpris": {
+    "format": "{player_icon} {dynamic}",
+    "format-paused": "󰏤 {dynamic}",
+    "dynamic-order": ["title", "artist"],
+    "dynamic-separator": " — ",
+    "title-len": 24,
+    "artist-len": 16,
+    "dynamic-len": 34,
+    "player-icons": {
+      "firefox": "󰈹",
+      "chromium": "󰊯",
+      "Shortwave": "󰐹",
+      "stremio": "󰐌",
+      "default": "󰝚"
+    },
+    "tooltip-format": "{player}: {title} — {artist} — {album}  [{position} / {length}]",
+    "interval": 1,
+    "on-click-right": "playerctld shift",
+    "on-scroll-up": "playerctl --player=playerctld previous",
+    "on-scroll-down": "playerctl --player=playerctld next",
+    "smooth-scrolling-threshold": 5
   },
   "tray": {
     "icon-size": 16,

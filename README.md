@@ -96,7 +96,8 @@ point, and either way can be switched back.
    sleep, log out, restart, shut down). Beside the workspaces, Waybar has buttons for do
    not disturb, the night light (hyprsunset), the notification list, which slides in from
    the right as on macOS (also Super+N), and a coffee cup that keeps the screens from
-   locking or turning off. Each workspace button shows an icon for each window on it. The
+   locking or turning off. While anything plays, an island before the tray shows what
+   (click to pause, scroll to skip, right-click for another player). Each workspace button shows an icon for each window on it. The
    sound mixer, Bluetooth, network settings, Solaar and file pickers float, and Firefox's
    picture-in-picture is pinned to a corner. Right-clicking the volume picks the sound output, and
    right-clicking the battery opens the power menu.
