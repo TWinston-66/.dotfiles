@@ -407,24 +407,6 @@ hl.window_rule({
     keep_aspect_ratio = true,
 })
 
--- A window alone on its workspace fills the screen beneath the bar, edge to edge, without
--- its border or rounding; gaps, border and rounding come back with a second window. The
--- same goes for one maximized (f[1]). Floating windows keep theirs.
-hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
-hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
-hl.window_rule({
-    name        = "alone-no-border",
-    match       = { float = false, workspace = "w[tv1]" },
-    border_size = 0,
-    rounding    = 0,
-})
-hl.window_rule({
-    name        = "maximized-no-border",
-    match       = { float = false, workspace = "f[1]" },
-    border_size = 0,
-    rounding    = 0,
-})
-
 local suppressMaximizeRule = hl.window_rule({
     -- Ignore maximize requests from all apps. You'll probably like this.
     name  = "suppress-maximize-events",
