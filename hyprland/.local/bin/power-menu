@@ -14,6 +14,13 @@ Lock) exec loginctl lock-session ;;
 Sleep) exec systemctl suspend ;;
 'Log out')
   if command -v hyprshutdown >/dev/null 2>&1; then exec hyprshutdown; fi
+  # Hyprland's daemons stop first, or they crash as Hyprland exits from under them, and
+  # Fedora's crash reporter shows each at the next Plasma login: the session's systemd
+  # units (the portal and the polkit agent) with graphical-session.target, then what
+  # hyprland.lua starts itself.
+  systemctl --user stop graphical-session.target || true
+  pkill -x hypridle || true
+  "$HOME/.local/bin/awww" kill >/dev/null 2>&1 || true
   exec hyprctl dispatch 'hl.dsp.exit()'
   ;;
 Restart) exec systemctl reboot ;;
