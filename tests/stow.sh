@@ -36,10 +36,10 @@ for desktop in hyprland kde hyprland; do
   check "no dangling links" '[ -z "$(find "$HOME" -path "$HOME/.dotfiles-backup" -prune -o -xtype l -print)" ]'
   if [ "$desktop" = hyprland ]; then
     check "Hyprland's config linked" '[ -L "$HOME/.config/hypr/hyprland.lua" ] && [ -e "$HOME/.config/hypr/hyprland.lua" ]'
-    check "Waybar's tray drop-in, not Plasma's" '[ -e "$tray/waybar.conf" ] && [ ! -e "$tray/plasma.conf" ] && [ ! -L "$tray/plasma.conf" ]'
+    check "the shared tray drop-in, not Plasma's" '[ -e "$tray/tray.conf" ] && [ ! -e "$tray/plasma.conf" ] && [ ! -L "$tray/plasma.conf" ]'
   else
     check "Hyprland's config unlinked" '[ ! -e "$HOME/.config/hypr/hyprland.lua" ]'
-    check "Plasma's tray drop-in, not Waybar's" '[ -e "$tray/plasma.conf" ] && [ ! -e "$tray/waybar.conf" ]'
+    check "Plasma's tray drop-in, with the shared one" '[ -e "$tray/plasma.conf" ] && [ -e "$tray/tray.conf" ]'
   fi
 done
 echo "-- stowing for hyprland on Fedora Asahi"
