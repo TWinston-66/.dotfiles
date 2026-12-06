@@ -1,6 +1,6 @@
 /* Gruvbox Material, in the Symbols Nerd Font upstream.sh installs for icons. Islands: each
-   group floats in its own rounded box over the wallpaper; the clock has a yellow outline, and
-   the focused workspace and the actions that are on are blue. */
+   group floats in its own rounded box over the wallpaper, outlined and lettered in a colour of
+   its own. Each action has its own colour too, and fills with it while it's on. */
 * {
   font-family: "Noto Sans", "Symbols Nerd Font";
   font-size: 16px; /* fuzzel's 12 pt */
@@ -28,6 +28,7 @@ window#waybar {
 
 #workspaces {
   padding: 0 4px;
+  border-color: #7daea3;
 }
 
 #workspaces button {
@@ -51,28 +52,84 @@ window#waybar {
   padding: 0 4px;
 }
 
+#actions {
+  border-color: #7c6f64;
+}
+
 #custom-dnd,
 #custom-nightlight,
 #custom-notifications,
 #idle_inhibitor,
 #custom-wallpaper {
   padding: 0 8px;
-  color: #a89984;
+  margin: 4px 1px;
+  border-radius: 8px;
 }
+
+#custom-dnd { color: #d3869b; }
+#custom-nightlight { color: #e78a4e; }
+#custom-notifications { color: #d8a657; }
+#idle_inhibitor { color: #89b482; }
+#custom-wallpaper { color: #a9b665; }
 
 #custom-dnd.dnd-none,
 #custom-dnd.dnd-notification,
 #custom-dnd.dnd-inhibited-none,
-#custom-dnd.dnd-inhibited-notification,
-#custom-nightlight.on,
-#custom-notifications.cc-open,
+#custom-dnd.dnd-inhibited-notification {
+  color: #282828;
+  background: #d3869b;
+}
+
+#custom-nightlight.on {
+  color: #282828;
+  background: #e78a4e;
+}
+
+#custom-notifications.cc-open {
+  color: #282828;
+  background: #d8a657;
+}
+
 #idle_inhibitor.activated {
-  color: #7daea3;
+  color: #282828;
+  background: #89b482;
 }
 
 #clock {
+  color: #d8a657;
   border-color: #d8a657;
   font-weight: bold;
+}
+
+#tray {
+  border-color: #7c6f64;
+}
+
+#pulseaudio {
+  color: #89b482;
+  border-color: #89b482;
+}
+
+/* Brightness glows from a dim orange up to full orange as the screen brightens, a step for
+   every tenth of the way the brightness keys count it (see the states in config.jsonc). */
+#backlight.b20 { color: #684b38; border-color: #684b38; }
+#backlight.b30 { color: #78533b; border-color: #78533b; }
+#backlight.b40 { color: #885b3e; border-color: #885b3e; }
+#backlight.b50 { color: #986340; border-color: #986340; }
+#backlight.b60 { color: #a86a43; border-color: #a86a43; }
+#backlight.b70 { color: #b77246; border-color: #b77246; }
+#backlight.b80 { color: #c77a49; border-color: #c77a49; }
+#backlight.b90 { color: #d7824b; border-color: #d7824b; }
+#backlight.b100 { color: #e78a4e; border-color: #e78a4e; }
+
+#power-profiles-daemon {
+  color: #d3869b;
+  border-color: #d3869b;
+}
+
+#battery {
+  color: #a9b665;
+  border-color: #a9b665;
 }
 
 #pulseaudio.muted {
@@ -83,12 +140,20 @@ window#waybar {
   color: #a9b665;
 }
 
+#battery.low:not(.charging) {
+  color: #e78a4e;
+  border-color: #e78a4e;
+}
+
 #battery.warning:not(.charging) {
   color: #d8a657;
+  border-color: #d8a657;
 }
 
 #battery.critical:not(.charging) {
-  color: #ea6962;
+  color: #282828;
+  background: #ea6962;
+  border-color: #ea6962;
 }
 
 tooltip {

@@ -22,7 +22,7 @@
     "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'"
   },
-  // Each lights up blue while it's on, but for the wallpaper button, which only acts.
+  // Each fills with its colour while it's on, but for the wallpaper button, which only acts.
   "group/actions": {
     "orientation": "inherit",
     "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "idle_inhibitor", "custom/wallpaper"]
@@ -92,8 +92,12 @@
     "on-click": "pavucontrol",
     "on-click-right": "$HOME/.local/bin/audio-output"
   },
+  // A state for every tenth of the way the brightness keys count it: they step along a curve
+  // (brightnessctl -e4), where a tenth is (tenth)^4 of the brightness Waybar shows, so the
+  // style brightens the orange evenly with each press. 10% and 20% both round to 0.
   "backlight": {
-    "format": "󰃠 {percent}%"
+    "format": "󰃠 {percent}%",
+    "states": { "b20": 0, "b30": 1, "b40": 3, "b50": 6, "b60": 13, "b70": 24, "b80": 41, "b90": 66, "b100": 100 }
   },
   "power-profiles-daemon": {
     "format": "{icon} {profile}",
@@ -107,7 +111,7 @@
     "format": "{icon} {capacity}%",
     "format-charging": "󰂄 {capacity}%",
     "format-icons": ["󰁺", "󰁼", "󰁾", "󰂀", "󰁹"],
-    "states": { "warning": 20, "critical": 10 },
+    "states": { "low": 30, "warning": 20, "critical": 10 },
     "on-click-right": "$HOME/.local/bin/power-menu"
   }
 }
