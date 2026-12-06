@@ -71,7 +71,11 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("blueman-applet")
     hl.exec_cmd("solaar --window=hide")
     -- KDE starts LibrePods from its XDG autostart entry, which Hyprland doesn't read.
-    hl.exec_cmd("$HOME/.local/bin/librepods --start-minimized")
+    -- LibrePods crashes if no tray host is there when it starts, so it waits for Waybar to
+    -- register as one, which comes a moment after Waybar takes the tray's D-Bus name.
+    hl.exec_cmd("sh -c 'until busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher"
+        .. " org.kde.StatusNotifierWatcher IsStatusNotifierHostRegistered 2>/dev/null | grep -q true;"
+        .. " do sleep 1; done; exec $HOME/.local/bin/librepods --start-minimized'")
 end)
 
 
