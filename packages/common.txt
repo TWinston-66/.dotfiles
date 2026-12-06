@@ -1,0 +1,26 @@
+# Installed on both: with Homebrew on macOS and dnf on Fedora, where they have the same
+# name. What's named differently (fd, dust, Go, Node) or only on one is in Brewfile or
+# fedora.txt.
+stow
+gum
+zsh-autosuggestions
+zsh-syntax-highlighting
+ripgrep
+fzf
+bat
+eza
+zoxide
+gh
+git-delta # git's pager
+jq
+gping # COPR atim/gping on Fedora
+nmap
+btop
+fastfetch
+duf
+procs
+uv
+golangci-lint
+cmake
+tealdeer
+tmux

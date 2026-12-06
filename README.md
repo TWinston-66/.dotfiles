@@ -45,7 +45,7 @@ This clones the repo to `~/.dotfiles` (override with `DOTFILES_DIR`) and runs
 
 **On macOS**
 
-1. Installs the Xcode Command Line Tools, Homebrew and `packages/Brewfile`, plus Claude Code and pi,
+1. Installs the Xcode Command Line Tools, Homebrew, `packages/Brewfile` and `packages/common.txt`, plus Claude Code and pi,
    and upgrades what Homebrew already has.
 2. Copies the SSH key from the drive labelled `DB`, if it's plugged in, and links the
    configs with Stow.
@@ -62,11 +62,11 @@ point, and either way can be switched back.
 0. For Hyprland, installs it from COPR `nett00n/hyprland` with `packages/fedora-hyprland.txt`
    (Waybar, SwayNotificationCenter, fuzzel, hyprlock, hypridle and the rest), and greetd with tuigreet as
    the login screen, in Gruvbox Material (`greetd/tuigreet-gruvbox`). Plasma is removed during
-   the next boot, as dnf's offline transaction, keeping what `packages/fedora.txt` and
+   the next boot, as dnf's offline transaction, keeping what `packages/common.txt`, `packages/fedora.txt` and
    `packages/fedora-kde-keep.txt` name (Dolphin, Okular, fonts, Xwayland and a few
    services). Choosing KDE again reinstalls its groups and removes Hyprland's packages,
    leaving greetd installed but disabled.
-1. Upgrades the system with dnf and Flatpak, installs `packages/fedora.txt` with dnf
+1. Upgrades the system with dnf and Flatpak, installs `packages/common.txt` and `packages/fedora.txt` with dnf
    (Ghostty and gping from COPR) and `packages/flathub.txt` from Flathub, removes the Fedora KDE apps in
    `packages/fedora-remove.txt` (KDE PIM, games, chat, remote desktop and a few
    utilities), and enables Tailscale with its tray icon (accepting advertised routes).

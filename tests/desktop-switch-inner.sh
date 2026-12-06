@@ -92,7 +92,7 @@ check "Plasma removed" 'none_installed plasma-workspace plasma-desktop kwin plas
 check "now Hyprland" '[ "$(current_desktop)" = hyprland ]'
 check "Hyprland's packages installed" 'installed $(list fedora-hyprland.txt)'
 check "kept packages still installed" 'installed $(list fedora-kde-keep.txt)'
-check "fedora.txt still installed" 'installed $(grep -vx -f <(echo texlive-scheme-full; echo gping; echo ghostty) <(list fedora.txt))'
+check "common.txt and fedora.txt still installed" 'installed $(grep -vx -f <(echo texlive-scheme-full; echo gping; echo ghostty) <(list common.txt; list fedora.txt))'
 check "greetd is the display manager" '[ "$(display_manager)" = greetd ]'
 echo "-- left installed with kde in the name:"
 rpm -qa --qf '%{NAME}\n' | grep -i -E '^(kde|plasma|kwin|kf6-k?wayland)' | sort | column -c 120 || true

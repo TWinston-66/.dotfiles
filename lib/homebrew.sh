@@ -40,3 +40,11 @@ brew_bundle() {
   log_step "Installing packages from $(basename "$brewfile")"
   brew bundle --verbose --file="$brewfile"
 }
+
+# Installs the formulae a package list names (one per line, as dnf_install reads it),
+# through brew bundle, which skips what's installed already.
+brew_list() {
+  local list="$1"
+  log_step "Installing packages from $(basename "$list")"
+  read_list "$list" | sed 's/.*/brew "&"/' | brew bundle --verbose --file=-
+}

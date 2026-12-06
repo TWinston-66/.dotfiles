@@ -6,6 +6,7 @@ install_packages() {
   install_homebrew
   brew_upgrade
   brew_bundle "$DOTFILES_DIR/packages/Brewfile"
+  brew_list "$DOTFILES_DIR/packages/common.txt"
   install_claude_code
   install_pi
 }

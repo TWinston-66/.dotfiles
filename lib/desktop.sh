@@ -51,7 +51,7 @@ choose_desktop() {
     discard_terminal_replies
     case "$choice" in "$hypr") DOTFILES_DESKTOP=hyprland ;; *) DOTFILES_DESKTOP=kde ;; esac
   else
-    # gum comes with fedora.txt, so a fresh machine asks without it.
+    # gum comes with common.txt, so a fresh machine asks without it.
     echo "Desktop: 1) KDE Plasma  2) Hyprland  (now $current; Enter keeps it)"
     read -r -p "> " choice </dev/tty
     case "$choice" in
@@ -148,12 +148,13 @@ dnf_ask() {
   fi
 }
 
-# Marks what the setup keeps (fedora.txt, fedora-kde-keep.txt, fedora-hyprland.txt) as
+# Marks what the setup keeps (common.txt, fedora.txt, fedora-kde-keep.txt,
+# fedora-hyprland.txt) as
 # installed on purpose, so neither removing KDE nor dnf autoremove takes it. Prints dnf's
 # output only on failure.
 mark_kept() {
   local pkg name keep=() list out
-  for list in fedora.txt fedora-kde-keep.txt fedora-hyprland.txt; do
+  for list in common.txt fedora.txt fedora-kde-keep.txt fedora-hyprland.txt; do
     while IFS= read -r pkg; do
       # By what packages provide, as dnf_install installs them (nodejs is nodejs22).
       if name="$(rpm -q --whatprovides --qf '%{NAME}\n' "$pkg" 2>/dev/null)"; then

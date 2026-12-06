@@ -14,7 +14,8 @@ FEDORA="${FEDORA_VERSION:-44}"
 if [ "${1:-}" = --rebuild ] || ! podman image exists "$IMAGE"; then
   ctx="$(mktemp -d)"
   trap 'rm -rf "$ctx"' EXIT
-  sed 's/#.*//; s/[[:space:]]//g' "$DOTFILES_DIR/packages/fedora.txt" | grep . |
+  cat "$DOTFILES_DIR/packages/common.txt" "$DOTFILES_DIR/packages/fedora.txt" |
+    sed 's/#.*//; s/[[:space:]]//g' | grep . |
     grep -v -x -e texlive-scheme-full >"$ctx/pkgs.txt"
   cat >"$ctx/Containerfile" <<CONTAINERFILE
 FROM registry.fedoraproject.org/fedora:$FEDORA

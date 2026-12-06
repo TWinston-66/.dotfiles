@@ -69,6 +69,7 @@ setup_fedora() {
   enable_copr atim/gping
   enable_copr scottames/ghostty
   dnf_upgrade
+  dnf_install "$DOTFILES_DIR/packages/common.txt"
   dnf_install "$DOTFILES_DIR/packages/fedora.txt"
   desktop_switch
   dnf_remove "$DOTFILES_DIR/packages/fedora-remove.txt"
