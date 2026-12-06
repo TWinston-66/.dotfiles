@@ -105,7 +105,8 @@ scheme), and only the current OS's is linked. The `asahi` package, linked on Fed
 alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, the `kde` or
 `hyprland` package of the chosen desktop is linked too (Hyprland's config, Waybar, swaync,
 fuzzel, hyprlock, hypridle, hyprpaper and its wallpaper, and the screenshot, power menu,
-sound output and night light scripts). Rectangle's config is copied in rather than linked, since Rectangle
+sound output, night light and wallpaper scripts). Pictures in `~/Pictures/Wallpapers` take
+turns as the wallpaper and lock screen, a new one each login. Rectangle's config is copied in rather than linked, since Rectangle
 imports and renames its file; KDE's settings are written with `kwriteconfig6` for the same
 reason.
 

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+
+# The wallpaper, a different one each login: picks a picture at random from
+# ~/Pictures/Wallpapers (PNG, JPEG, WebP or SVG, in subfolders too), never the last one
+# when there's a choice, and links it as ~/.local/state/wallpaper, which hyprpaper and
+# hyprlock both show. With the folder empty, the Fedora stripes this package stows.
+# Hyprland runs it at startup, before hyprpaper; run it again and restart hyprpaper for
+# another now.
+
+set -euo pipefail
+
+DIR="$HOME/Pictures/Wallpapers"
+LINK="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+FALLBACK="$HOME/.local/share/wallpapers/fedora-stripes.png"
+
+mkdir -p "$DIR" "${LINK%/*}"
+
+current="$(readlink "$LINK" 2>/dev/null || true)"
+mapfile -t pictures < <(find -L "$DIR" -type f \
+  \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \))
+
+if [ "${#pictures[@]}" -eq 0 ]; then
+  pick="$FALLBACK"
+else
+  choices=()
+  for picture in "${pictures[@]}"; do
+    [ "$picture" = "$current" ] || choices+=("$picture")
+  done
+  [ "${#choices[@]}" -gt 0 ] || choices=("${pictures[@]}")
+  pick="${choices[RANDOM % ${#choices[@]}]}"
+fi
+
+ln -sfn "$pick" "$LINK"

@@ -50,7 +50,8 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME XCURSOR_THEME XCURSOR_SIZE"
         .. " && systemctl --user start hyprland-session.target"
         .. " && systemctl --user start hyprpolkitagent")
-    hl.exec_cmd("hyprpaper")
+    -- A new wallpaper from ~/Pictures/Wallpapers each login, picked before hyprpaper reads it.
+    hl.exec_cmd("$HOME/.local/bin/wallpaper; hyprpaper")
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
