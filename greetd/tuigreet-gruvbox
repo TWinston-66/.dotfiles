@@ -4,8 +4,9 @@
 # colours, so this VT's palette is set first to Ghostty's Gruvbox Material (ESC ] P, then
 # the colour's number in hex and its RGB), and tuigreet's theme picks from those by name:
 # a blue border and prompts as on hyprlock, yellow for the greeting (as on hyprlock) and
-# the clock and keys (as on Waybar), the rest in the foreground and grey on the background. Installed to /usr/local/bin by
-# lib/desktop.sh, where greetd (confined by SELinux) may run it.
+# the clock and keys (as on Waybar), and the rest, the keys' labels in the corner included
+# (F3 picks the session), in the foreground on the background. Installed to /usr/local/bin
+# by lib/desktop.sh, where greetd (confined by SELinux) may run it.
 
 printf '\033]P0282828\033]P1ea6962\033]P2a9b665\033]P3d8a657'
 printf '\033]P47daea3\033]P5d3869b\033]P689b482\033]P7d4be98'
@@ -36,5 +37,5 @@ fi
 exec tuigreet --time --time-format '%A, %B %-d  ·  %H:%M' --greeting "$greeting" \
   --asterisks --remember --remember-user-session \
   --sessions /usr/share/wayland-sessions \
-  --theme 'container=black;border=blue;title=yellow;greet=yellow;text=gray;prompt=blue;input=gray;time=yellow;action=darkgray;button=yellow' \
+  --theme 'container=black;border=blue;title=yellow;greet=yellow;text=gray;prompt=blue;input=gray;time=yellow;action=gray;button=yellow' \
   "$@"
