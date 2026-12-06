@@ -319,6 +319,14 @@ hl.bind("Print",           hl.dsp.exec_cmd("$HOME/.local/bin/screenshot"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client --toggle-panel --skip-wait"))
 
+-- Super+Enter fills the screen with the focused window, and again puts it back; Super+Shift
+-- and an arrow swaps it with its neighbour that way, as Super and an arrow moves the focus.
+hl.bind(mainMod .. " + Return", hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }))
+hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.swap({ direction = "left" }))
+hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.swap({ direction = "right" }))
+hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.swap({ direction = "up" }))
+hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.swap({ direction = "down" }))
+
 
 --------------------------------
 ---- WINDOWS AND WORKSPACES ----
@@ -332,6 +340,44 @@ hl.window_rule({
     match  = { class = "^com\\.gabm\\.satty$" },
     float  = true,
     center = true,
+})
+
+-- Small windows that are only ever opened for a moment float, centred, at a size that suits
+-- them, rather than tiling to half the screen: the sound mixer, Bluetooth and network
+-- settings, Solaar, and the file pickers apps open through the portal or on their own.
+hl.window_rule({
+    name   = "float-utilities",
+    match  = { class = "^(org\\.pulseaudio\\.pavucontrol|\\.?blueman-manager.*|nm-connection-editor|solaar)$" },
+    float  = true,
+    center = true,
+    size   = { "monitor_w * 0.45", "monitor_h * 0.55" },
+})
+
+hl.window_rule({
+    name   = "float-file-pickers",
+    match  = { class = "^xdg-desktop-portal-gtk$" },
+    float  = true,
+    center = true,
+    size   = { "monitor_w * 0.55", "monitor_h * 0.65" },
+})
+
+hl.window_rule({
+    name   = "float-dialogs",
+    match  = { title = "^(Open|Open File|Open Files|Open Folder|Save|Save As|Save File|Choose Files?|Select Folder|File Upload)…?$" },
+    float  = true,
+    center = true,
+})
+
+-- Firefox's picture-in-picture video stays in the bottom-right corner, on every workspace,
+-- a quarter of the screen wide and keeping its shape as it's resized.
+hl.window_rule({
+    name  = "pip",
+    match = { title = "^Picture-in-Picture$" },
+    float = true,
+    pin   = true,
+    size  = { "monitor_w * 0.25", "monitor_w * 0.25 * 9 / 16" },
+    move  = { "monitor_w - window_w - 20", "monitor_h - window_h - 20" },
+    keep_aspect_ratio = true,
 })
 
 local suppressMaximizeRule = hl.window_rule({
