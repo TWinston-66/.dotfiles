@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+
+# The clipboard history (Super+V): what cliphist has kept of what was copied, text and
+# pictures, newest first in fuzzel, typed into to search. Enter puts the entry back on the
+# clipboard, to paste as usual; Shift+Delete forgets it and shows the list again; the last
+# entry clears the whole history. Esc cancels. Hyprland starts the watcher that fills it
+# (wl-paste --watch cliphist store), which skips what password managers mark as sensitive.
+
+set -uo pipefail
+
+CLEAR=$'clear\t󰆴  Clear clipboard history'
+
+while :; do
+  choice="$( { cliphist list; printf '%s\n' "$CLEAR"; } |
+    fuzzel --dmenu --config "$HOME/.config/fuzzel/clipboard.ini" --with-nth=2 \
+      --placeholder 'Search the clipboard')"
+  case $? in
+  0)
+    if [ "$choice" = "$CLEAR" ]; then
+      cliphist wipe
+    else
+      cliphist decode <<<"$choice" | wl-copy
+    fi
+    exit 0
+    ;;
+  10) # custom-1, Shift+Delete (fuzzel/clipboard.ini)
+    [ "$choice" = "$CLEAR" ] || cliphist delete <<<"$choice"
+    ;;
+  *) exit 0 ;;
+  esac
+done

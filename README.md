@@ -92,7 +92,8 @@ point, and either way can be switched back.
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
    screenshot of a region, marked up in Satty, Super+L to lock, Super+Ctrl+arrows to
    resize and Super+Ctrl+R to even it out again, Super+Enter for fullscreen,
-   Super+Shift+arrows to swap windows, and Super+M for the power menu (lock,
+   Super+Shift+arrows to swap windows, Super+V for the clipboard history (cliphist, in
+   fuzzel; Shift+Delete forgets an entry) with Super+Shift+V to float a window, and Super+M for the power menu (lock,
    sleep, log out, restart, shut down). Beside the workspaces, Waybar has buttons for do
    not disturb, the night light (hyprsunset), the notification list, which slides in from
    the right as on macOS (also Super+N), and a coffee cup that keeps the screens from

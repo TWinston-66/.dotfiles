@@ -58,6 +58,10 @@ hl.on("hyprland.start", function ()
     -- playerctld keeps track of which media player was active last, for Waybar's media
     -- island and the media keys.
     hl.exec_cmd("playerctld daemon")
+    -- The clipboard history (Super+V): cliphist keeps the last 500 things copied, and
+    -- wl-clip-persist keeps the clipboard when the app it was copied from closes.
+    hl.exec_cmd("wl-paste --watch cliphist -max-items 500 store")
+    hl.exec_cmd("wl-clip-persist --clipboard regular")
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
@@ -258,7 +262,8 @@ local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
 -- closeWindowBind:set_enabled(false)
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("$HOME/.local/bin/power-menu")) -- Cancel first
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+-- Super+V is the clipboard history (under ADDITIONS), so floating moves to Super+Shift+V.
+hl.bind(mainMod .. " + SHIFT + V", hl.dsp.window.float({ action = "toggle" }))
 hl.bind("ALT + space", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
@@ -324,6 +329,9 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 hl.bind("Print",           hl.dsp.exec_cmd("$HOME/.local/bin/screenshot"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client --toggle-panel --skip-wait"))
+
+-- Super+V opens the clipboard history, to put something copied earlier back on the clipboard.
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("$HOME/.local/bin/clipboard"))
 
 -- Super+Enter fills the screen with the focused window, and again puts it back; Super+Shift
 -- and an arrow swaps it with its neighbour that way, as Super and an arrow moves the focus.
