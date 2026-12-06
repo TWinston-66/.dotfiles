@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+
+# Warns while the battery runs down, as UPower turns the laptop off at 2% (UPower.conf's
+# PercentageAction, where hibernation isn't set up): a critical notification at 20%, 10%
+# and 5%, each once per discharge and each replacing the last, which stays until dismissed
+# and shows through do not disturb. Plugging in starts the count again. Hyprland starts it
+# at login; it reads UPower's battery once a minute.
+
+set -euo pipefail
+
+DEVICE=/org/freedesktop/UPower/devices/DisplayDevice
+LEVELS=(20 10 5)
+
+warned=100 # the lowest level warned about this discharge
+id=0       # the notification to replace
+
+while :; do
+  info="$(upower -i "$DEVICE" 2>/dev/null || true)"
+  state="$(awk '/^ *state:/ { print $2 }' <<<"$info")"
+  percent="$(awk '/^ *percentage:/ { sub(/%/, "", $2); print int($2) }' <<<"$info")"
+  left="$(awk -F': *' '/^ *time to empty:/ { print $2 }' <<<"$info")"
+
+  if [ "$state" != discharging ] || [ -z "$percent" ]; then
+    warned=100
+  else
+    for level in "${LEVELS[@]}"; do
+      if [ "$percent" -le "$level" ] && [ "$level" -lt "$warned" ]; then
+        warned="$level"
+        body="${left:+About $left left. }Plug in soon"
+        [ "$level" -gt 5 ] || body="${left:+About $left left. }It turns off at 2%: plug in now"
+        id="$(notify-send --urgency=critical --app-name=Battery --icon=battery-caution \
+          --print-id --replace-id="$id" "Battery low: $percent%" "$body")" || id=0
+      fi
+    done
+  fi
+  sleep 60
+done

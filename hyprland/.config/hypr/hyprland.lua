@@ -62,6 +62,8 @@ hl.on("hyprland.start", function ()
     -- wl-clip-persist keeps the clipboard when the app it was copied from closes.
     hl.exec_cmd("wl-paste --watch cliphist -max-items 500 store")
     hl.exec_cmd("wl-clip-persist --clipboard regular")
+    -- Critical notifications at 20%, 10% and 5% battery, before UPower turns it off at 2%.
+    hl.exec_cmd("$HOME/.local/bin/battery-warn")
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")

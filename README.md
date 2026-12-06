@@ -103,7 +103,8 @@ point, and either way can be switched back.
    (click to pause, scroll to skip, right-click for another player). Each workspace button shows an icon for each window on it. The
    sound mixer, Bluetooth, network settings, Solaar and file pickers float, and Firefox's
    picture-in-picture is pinned to a corner. Right-clicking the volume picks the sound output, and
-   right-clicking the battery opens the power menu.
+   right-clicking the battery opens the power menu. Critical notifications warn at 20%, 10% and
+   5% battery, before UPower turns the laptop off at 2%.
 
 ## Configs
 
