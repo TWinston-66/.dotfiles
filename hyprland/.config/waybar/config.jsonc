@@ -1,6 +1,6 @@
 // The bar along the top, in islands: workspaces and the actions on the left (do not
 // disturb, the night light, the notification list, staying awake and the next wallpaper),
-// the 24-hour clock in the middle, and on the right what's playing (while anything is), the system tray (Tailscale, network,
+// the 24-hour clock in the middle, and on the right a red light while the mic or screen is in use, what's playing (while anything is), the system tray (Tailscale, network,
 // Bluetooth, Solaar), sound, brightness, the power profile and the battery with its percentage. Right-clicking the sound picks the
 // output, and right-clicking the battery opens the power menu.
 {
@@ -15,7 +15,7 @@
 
   "modules-left": ["hyprland/workspaces", "group/actions"],
   "modules-center": ["clock"],
-  "modules-right": ["mpris", "tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
+  "modules-right": ["privacy", "mpris", "tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
 
   // Each workspace's number, then an icon for each window on it (a plain window for apps not
   // named here), so a full workspace says what's on it.
@@ -108,6 +108,16 @@
     "format": "{:%a %b %d  %H:%M}",
     "tooltip-format": "<tt>{calendar}</tt>"
   },
+  // A red light, only while an app is listening to the microphone or capturing the screen
+  // (sharing or recording it); hovering names the apps.
+  "privacy": {
+    "icon-size": 15,
+    "icon-spacing": 6,
+    "modules": [
+      { "type": "audio-in", "icon-name": "audio-input-microphone-symbolic" },
+      { "type": "screenshare", "icon-name": "video-display-symbolic" }
+    ]
+  },
   // What's playing, as the player active last (playerctld) says, only while there's a player:
   // its icon, then the title and artist, dimmed with a pause sign while paused. Clicking
   // plays or pauses, scrolling skips back or on, and right-clicking moves on to another
@@ -138,9 +148,14 @@
     "icon-size": 16,
     "spacing": 6
   },
+  // The microphone, crossed out in red after the volume while it's muted, and nothing while
+  // it's on. Middle-clicking mutes or unmutes it, as the mic key does.
   "pulseaudio": {
-    "format": "{icon} {volume}%",
-    "format-muted": "󰝟 muted",
+    "format": "{icon} {volume}%{format_source}",
+    "format-muted": "󰝟 muted{format_source}",
+    "format-source": "",
+    "format-source-muted": " <span color='#ea6962'>󰍭</span>",
+    "on-click-middle": "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
     "format-icons": { "default": ["󰕿", "󰖀", "󰕾"] },
     "on-click": "pavucontrol",
     "on-click-right": "$HOME/.local/bin/audio-output"

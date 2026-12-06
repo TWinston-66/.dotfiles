@@ -15,6 +15,7 @@ window#waybar {
 #workspaces,
 #actions,
 #clock,
+#privacy,
 #mpris,
 #tray,
 #pulseaudio,
@@ -104,6 +105,13 @@ window#waybar {
 
 #tray {
   border-color: #7c6f64;
+}
+
+/* The mic or screen in use: the icons on red, to be seen. */
+#privacy {
+  color: #282828;
+  background: #ea6962;
+  border-color: #ea6962;
 }
 
 /* What's playing, in the blue accent, greyed while paused. */
