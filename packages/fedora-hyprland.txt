@@ -18,6 +18,7 @@ fuzzel # app launcher
 grim # screenshots
 slurp # picks the region to screenshot
 satty # marks screenshots up, then copies or saves them
+wf-recorder # records the screen (Shift+Print)
 wl-clipboard
 cliphist # the clipboard history (Super+V)
 wl-clip-persist # keeps the clipboard after the app it came from closes

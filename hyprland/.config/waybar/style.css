@@ -15,6 +15,7 @@ window#waybar {
 #workspaces,
 #actions,
 #clock,
+#custom-recording,
 #privacy,
 #mpris,
 #tray,
@@ -105,6 +106,12 @@ window#waybar {
 
 #tray {
   border-color: #7c6f64;
+}
+
+/* Recording the screen: a red dot in a red outline. */
+#custom-recording {
+  color: #ea6962;
+  border-color: #ea6962;
 }
 
 /* The mic or screen in use: the icons on red, to be seen. */

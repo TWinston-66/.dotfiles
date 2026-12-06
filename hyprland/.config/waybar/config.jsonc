@@ -1,6 +1,6 @@
 // The bar along the top, in islands: workspaces and the actions on the left (do not
 // disturb, the night light, the notification list, staying awake and the next wallpaper),
-// the 24-hour clock in the middle, and on the right a red light while the mic or screen is in use, what's playing (while anything is), the system tray (Tailscale, network,
+// the 24-hour clock in the middle, and on the right a red dot while recording the screen, a red light while the mic or screen is in use, what's playing (while anything is), the system tray (Tailscale, network,
 // Bluetooth, Solaar), sound, brightness, the power profile and the battery with its percentage. Right-clicking the sound picks the
 // output, and right-clicking the battery opens the power menu.
 {
@@ -15,7 +15,7 @@
 
   "modules-left": ["hyprland/workspaces", "group/actions"],
   "modules-center": ["clock"],
-  "modules-right": ["privacy", "mpris", "tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
+  "modules-right": ["custom/recording", "privacy", "mpris", "tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
 
   // Each workspace's number, then an icon for each window on it (a plain window for apps not
   // named here), so a full workspace says what's on it.
@@ -107,6 +107,15 @@
   "clock": {
     "format": "{:%a %b %d  %H:%M}",
     "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  // A red dot while the record script records the screen (Shift+Print), which signals 10
+  // when it starts and stops; clicking it stops and saves the recording.
+  "custom/recording": {
+    "exec": "$HOME/.local/bin/record status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 10,
+    "on-click": "$HOME/.local/bin/record"
   },
   // A red light, only while an app is listening to the microphone or capturing the screen
   // (sharing or recording it); hovering names the apps.

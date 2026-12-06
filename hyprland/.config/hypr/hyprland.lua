@@ -329,6 +329,9 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = tr
 -- save to ~/Documents/Screenshots or both; Super+L locks; Super+N opens the notification
 -- list, as the bell in Waybar does.
 hl.bind("Print",           hl.dsp.exec_cmd("$HOME/.local/bin/screenshot"))
+-- Shift+Print records the screen (the record script): pick a region, or click a monitor
+-- for all of it, and Shift+Print again (or the red dot in Waybar) stops and saves it.
+hl.bind("SHIFT + Print",   hl.dsp.exec_cmd("$HOME/.local/bin/record"))
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("swaync-client --toggle-panel --skip-wait"))
 

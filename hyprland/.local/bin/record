@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+
+# Records the screen, without sound, to ~/Videos/Recordings with a name like the
+# screenshots' ("recording <date> at <time>.mp4"). Shift+Print starts it: drag a region,
+# or click a monitor for all of it (Escape cancels). Shift+Print again, or clicking the
+# red dot it puts in Waybar, stops and saves it, and a notification offers to show it.
+#   record          starts recording, or stops the recording under way
+#   record status   prints the red dot for Waybar while recording, and nothing otherwise
+
+set -euo pipefail
+
+dir="$HOME/Videos/Recordings"
+
+case "${1:-}" in
+status)
+  if pgrep -x wf-recorder >/dev/null; then
+    printf '{"text": "󰑊", "class": "recording", "tooltip": "Recording the screen: click to stop"}\n'
+  else
+    printf '{"text": ""}\n'
+  fi
+  exit 0
+  ;;
+esac
+
+# Stopping: wf-recorder finishes the file on SIGINT, and the run that started it says so.
+if pkill -INT -x wf-recorder; then
+  exit 0
+fi
+
+# Escape in slurp cancels, which leaves nothing to record.
+geometry="$(slurp -o)" || exit 0
+
+mkdir -p "$dir"
+file="$dir/recording $(date '+%Y-%m-%d at %H.%M.%S').mp4"
+
+wf-recorder --geometry "$geometry" --file "$file" >/dev/null 2>&1 &
+recorder=$!
+sleep 0.3
+pkill -RTMIN+10 -x waybar || true
+
+wait "$recorder" || true
+pkill -RTMIN+10 -x waybar || true
+
+if [ -s "$file" ]; then
+  action="$(notify-send --app-name=Recording --icon=video-x-generic \
+    --action=show='Show in folder' "Recording saved" "${file##*/}")" || true
+  [ "$action" != show ] || dolphin --select "$file" >/dev/null 2>&1 &
+else
+  rm -f "$file"
+  notify-send --app-name=Recording --icon=dialog-error "Recording failed" "Nothing was saved"
+fi
