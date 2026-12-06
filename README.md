@@ -120,7 +120,8 @@ alone, holds Ghostty's smaller font size for the MacBook's panel. On Fedora, GTK
 are in the `fedora` package, and the `kde` and `hyprland` packages are linked too (Plasma's
 login script that clears the variables Hyprland leaves in systemd's environment, Hyprland's
 config, Waybar, swaync, fuzzel, hyprlock, hypridle, gowall's Gruvbox theme, and the screenshot, power menu,
-sound output, night light and wallpaper scripts). Pictures in `~/Pictures/Wallpapers` take
+sound output, night light and wallpaper scripts). Pictures in `~/Pictures/Wallpapers` (the ones in
+`hyprland/Pictures/Wallpapers` are linked there, so every machine has them) take
 turns as the wallpaper and lock screen, a new one each login, drawn by awww, which grows
 the next one out from the cursor when Waybar's wallpaper button is clicked. gowall
 recolours each to Gruvbox Material (kept in `~/.cache/wallpapers`); right-clicking the

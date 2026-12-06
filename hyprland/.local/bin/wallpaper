@@ -4,7 +4,8 @@
 # too), at each login and each click of Waybar's button, showing every picture once before
 # any repeats (pick, below, remembers the round in ~/.local/state/wallpaper-seen). The pick
 # is linked as ~/.local/state/wallpaper, which awww and hyprlock both show. With the folder
-# empty, the Fedora stripes this package stows.
+# empty, the Fedora stripes this package stows. The pictures this package stows into the
+# folder are links, so the cache key below reads the mtime through them (stat -L).
 #
 # Pictures are shown recoloured to Gruvbox Material by gowall (the gruvbox-material theme
 # in gowall/config.yml), each kept in ~/.cache/wallpapers once made, so only a picture's
@@ -82,7 +83,7 @@ recoloured() {
     echo "$original"
     return
   fi
-  key="$(printf '%s %s' "$original" "$(stat -c %Y "$original")" | sha1sum | cut -c1-12)"
+  key="$(printf '%s %s' "$original" "$(stat -L -c %Y "$original")" | sha1sum | cut -c1-12)"
   copy="$CACHE/$(basename "${original%.*}")-$key.png"
   if [ ! -s "$copy" ]; then
     mkdir -p "$CACHE"
