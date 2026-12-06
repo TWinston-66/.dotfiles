@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 
-# The wallpaper, a different one each login: picks a picture at random from
-# ~/Pictures/Wallpapers (PNG, JPEG or WebP, in subfolders too), never the last one when
-# there's a choice, and links it as ~/.local/state/wallpaper, which awww and hyprlock both
-# show. With the folder empty, the Fedora stripes this package stows.
+# The wallpaper: shuffles through ~/Pictures/Wallpapers (PNG, JPEG or WebP, in subfolders
+# too), at each login and each click of Waybar's button, showing every picture once before
+# any repeats (pick, below, remembers the round in ~/.local/state/wallpaper-seen). The pick
+# is linked as ~/.local/state/wallpaper, which awww and hyprlock both show. With the folder
+# empty, the Fedora stripes this package stows.
 #
 # Pictures are shown recoloured to Gruvbox Material by gowall (the gruvbox-material theme
 # in gowall/config.yml), each kept in ~/.cache/wallpapers once made, so only a picture's
@@ -26,13 +27,20 @@ STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
 LINK="$STATE/wallpaper"
 ORIGINAL="$STATE/wallpaper-original"
 GRUVBOX_OFF="$STATE/wallpaper-gruvbox-off"
+SEEN="$STATE/wallpaper-seen"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/wallpapers"
 FALLBACK="$HOME/.local/share/wallpapers/fedora-stripes.png"
 
 mkdir -p "$DIR" "$STATE"
 
+# The next picture in a shuffle: one at random among those not yet shown this round
+# (listed in SEEN, the one showing included), so each comes up once before any comes up
+# again. When all have been, a new round of all of them starts, though never with the one
+# showing. Pictures added to the folder join the round under way; removed ones simply
+# aren't picked.
 pick() {
-  local current picture pictures choices=()
+  local current picture pictures seen=() choices=()
+  local -A shown=()
   current="$(readlink "$ORIGINAL" 2>/dev/null || true)"
   mapfile -t pictures < <(find -L "$DIR" -type f \
     \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \))
@@ -41,11 +49,27 @@ pick() {
     echo "$FALLBACK"
     return
   fi
-  for picture in "${pictures[@]}"; do
-    [ "$picture" = "$current" ] || choices+=("$picture")
+
+  [ -f "$SEEN" ] && mapfile -t seen <"$SEEN"
+  for picture in "${seen[@]}" "$current"; do
+    [ -z "$picture" ] || shown["$picture"]=1
   done
-  [ "${#choices[@]}" -gt 0 ] || choices=("${pictures[@]}")
-  echo "${choices[RANDOM % ${#choices[@]}]}"
+  for picture in "${pictures[@]}"; do
+    [ -n "${shown["$picture"]:-}" ] || choices+=("$picture")
+  done
+
+  if [ "${#choices[@]}" -eq 0 ]; then
+    # Round over: the next starts afresh, its first pick only kept from the one showing.
+    : >"$SEEN"
+    for picture in "${pictures[@]}"; do
+      [ "$picture" = "$current" ] || choices+=("$picture")
+    done
+    [ "${#choices[@]}" -gt 0 ] || choices=("${pictures[@]}")
+  fi
+
+  picture="${choices[RANDOM % ${#choices[@]}]}"
+  printf '%s\n' "$picture" >>"$SEEN"
+  echo "$picture"
 }
 
 # The picture to show for an original: its Gruvbox copy, made now if it isn't cached yet
