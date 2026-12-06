@@ -1,12 +1,12 @@
 // The bar along the top, in islands: workspaces and the actions on the left (do not
 // disturb, the night light, the notification list, staying awake and the next wallpaper),
 // the 24-hour clock in the middle, and on the right the system tray (Tailscale, network,
-// Bluetooth, Solaar), sound, brightness and the battery with its percentage. Right-clicking the sound picks the
+// Bluetooth, Solaar), sound, brightness, the power profile and the battery with its percentage. Right-clicking the sound picks the
 // output, and right-clicking the battery opens the power menu.
 {
   "layer": "top",
   "position": "top",
-  "height": 34,
+  "height": 30,
   "spacing": 8,
   // Floating as islands, as far from the screen's edges as the windows are (gaps_out).
   "margin-top": 10,
@@ -15,7 +15,7 @@
 
   "modules-left": ["hyprland/workspaces", "group/actions"],
   "modules-center": ["clock"],
-  "modules-right": ["tray", "pulseaudio", "backlight", "power-profiles-daemon", "battery"],
+  "modules-right": ["tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
 
   "hyprland/workspaces": {
     "format": "{id}",
@@ -82,8 +82,8 @@
     "tooltip-format": "<tt>{calendar}</tt>"
   },
   "tray": {
-    "icon-size": 18,
-    "spacing": 8
+    "icon-size": 16,
+    "spacing": 6
   },
   "pulseaudio": {
     "format": "{icon} {volume}%",
@@ -99,13 +99,16 @@
     "format": "󰃠 {percent}%",
     "states": { "b20": 0, "b30": 1, "b40": 3, "b50": 6, "b60": 13, "b70": 24, "b80": 41, "b90": 66, "b100": 100 }
   },
-  "power-profiles-daemon": {
-    "format": "{icon} {profile}",
-    "format-icons": {
-      "performance": "󰓅",
-      "balanced": "󰾅",
-      "power-saver": "󰾆"
-    }
+  // tuned's profile, through the power-profile script, which signals 9 when it changes.
+  // Hovering drops down what the machine is doing under it (power draw, battery time,
+  // processor clock and load, heat), read again every five seconds; clicking moves on to
+  // the next profile.
+  "custom/power-profile": {
+    "exec": "$HOME/.local/bin/power-profile",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 9,
+    "on-click": "$HOME/.local/bin/power-profile next"
   },
   "battery": {
     "format": "{icon} {capacity}%",

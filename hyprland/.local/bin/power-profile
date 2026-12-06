@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+
+# The power profile for Waybar's power button, with what the machine is doing under it in
+# the dropdown that hovering opens: where the power goes, what the processor is running at,
+# and how hot it is. `power-profile next` moves on to the next profile (power saver,
+# balanced, performance, and round again) and tells Waybar, through signal 9, to look again.
+# tuned-ppd keeps the profile, behind the same D-Bus service power-profiles-daemon has.
+
+set -euo pipefail
+
+BUS=(org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles org.freedesktop.UPower.PowerProfiles)
+
+profile() { busctl get-property "${BUS[@]}" ActiveProfile | awk -F'"' '{print $2}'; }
+
+if [ "${1:-}" = next ]; then
+  case "$(profile)" in
+    power-saver) next=balanced ;;
+    balanced) next=performance ;;
+    *) next=power-saver ;;
+  esac
+  busctl set-property "${BUS[@]}" ActiveProfile s "$next"
+  pkill -RTMIN+9 -x waybar || true
+  exit 0
+fi
+
+read_file() { local v; read -r v <"$1" 2>/dev/null && printf '%s' "$v"; }
+
+hwmon() { # The hwmon directory with this name; their numbers change from boot to boot.
+  local d
+  for d in /sys/class/hwmon/hwmon*; do
+    [ "$(read_file "$d/name")" = "$1" ] && { printf '%s' "$d"; return; }
+  done
+}
+
+# How busy the processor is, over a quarter of a second.
+cpu_sample() { awk '/^cpu /{print $2+$3+$4+$5+$6+$7+$8+$9, $5+$6}' /proc/stat; }
+read -r total1 idle1 < <(cpu_sample)
+sleep 0.25
+read -r total2 idle2 < <(cpu_sample)
+usage=$(( (100 * ((total2 - total1) - (idle2 - idle1))) / ((total2 - total1) > 0 ? (total2 - total1) : 1) ))
+
+current=$(profile)
+case "$current" in
+  performance) icon="󰓅" name="Performance" ;;
+  balanced) icon="󰾅" name="Balanced" ;;
+  power-saver) icon="󰾆" name="Power saver" ;;
+  *) icon="󰾅" name="$current" ;;
+esac
+
+# Battery: what it's drawing or taking in, and how long that leaves.
+bat=/sys/class/power_supply/BAT0
+status=$(read_file $bat/status)
+capacity=$(read_file $bat/capacity)
+amps=$(read_file $bat/current_now)   # µA
+volts=$(read_file $bat/voltage_now)  # µV
+charge=$(read_file $bat/charge_now)  # µAh
+full=$(read_file $bat/charge_full)
+design=$(read_file $bat/charge_full_design)
+watts=$(awk -v a="$amps" -v v="$volts" 'BEGIN{printf "%.1f", a*v/1e12}')
+remaining=""
+if [ "${amps:-0}" -gt 0 ]; then
+  case "$status" in
+    Discharging) hours=$(awk -v c="$charge" -v a="$amps" 'BEGIN{print c/a}') remaining="left" ;;
+    Charging) hours=$(awk -v c="$charge" -v f="$full" -v a="$amps" 'BEGIN{print (f-c)/a}') remaining="to full" ;;
+  esac
+  [ -n "$remaining" ] && remaining=$(awk -v h="$hours" -v w="$remaining" 'BEGIN{printf "%dh %02dm %s", h, (h-int(h))*60, w}')
+fi
+# How long since it was unplugged, and how much of the charge that's taken, from upower's
+# log of the battery: it notes each percent as it goes, so the start is the first percent
+# lost after the last time it was charging (to within the few minutes a percent takes).
+unplugged=""
+if [ "$status" = Discharging ]; then
+  model=$(read_file $bat/model_name)
+  for log in /var/lib/upower/history-charge-"${model// /_}"-*-"$(read_file $bat/serial_number)".dat; do
+    [ -r "$log" ] || continue
+    unplugged=$(awk -v now="$(date +%s)" -v cap="$capacity" '
+      $3 == "discharging" { if (!start) { start = $1; from = $2 } }
+      $3 ~ /charg/ && $3 != "discharging" { start = 0 }
+      END {
+        if (!start) exit
+        s = now - start
+        printf "%dh %02dm, %d%% used", s / 3600, (s % 3600) / 60, from + 1 - cap
+      }' "$log")
+  done
+fi
+health=$(awk -v f="$full" -v d="$design" 'BEGIN{printf "%d", 100*f/d}')
+cycles=$(read_file $bat/cycle_count)
+case "$status" in
+  Discharging) draw="$watts W from battery" ;;
+  Charging) draw="$watts W charging" ;;
+  *) draw="On AC ($status)" ;;
+esac
+
+# Processor: the average clock across cores against the most it can reach, and turbo.
+read -r avg_mhz max_mhz < <(awk '
+  FNR==1 && FILENAME ~ /scaling_cur_freq/ {s+=$1; n++}
+  FNR==1 && FILENAME ~ /cpuinfo_max_freq/ {if ($1>m) m=$1}
+  END {printf "%d %d\n", s/n/1000, m/1000}' \
+  /sys/devices/system/cpu/cpufreq/policy*/scaling_cur_freq /sys/devices/system/cpu/cpufreq/policy*/cpuinfo_max_freq)
+if [ "$(read_file /sys/devices/system/cpu/intel_pstate/no_turbo)" = 1 ]; then turbo=off; else turbo=on; fi
+epp=$(read_file /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference)
+governor=$(read_file /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor)
+platform=$(read_file /sys/firmware/acpi/platform_profile)
+read -r load1 load5 load15 _ </proc/loadavg
+
+# Heat: the processor package, and the fan.
+temp=""
+if d=$(hwmon coretemp) && [ -n "$d" ]; then temp="$(( $(read_file "$d/temp1_input") / 1000 ))°C"; fi
+fan=""
+if d=$(hwmon dell_smm) && [ -n "$d" ] && [ -r "$d/fan1_input" ]; then
+  rpm=$(read_file "$d/fan1_input")
+  if [ "$rpm" -gt 0 ]; then fan="$rpm RPM"; else fan="off"; fi
+fi
+tuned=$(tuned-adm active 2>/dev/null | sed -n 's/^Current active profile: //p')
+
+row() { printf '<span foreground="#7c6f64">%-10s</span>%s\n' "$1" "$2"; }
+section() { printf '\n<span foreground="%s"><b>%s</b></span>\n' "$1" "$2"; }
+
+tooltip=$(
+  printf '<span foreground="#d3869b"><b>%s  %s</b></span>\n' "$icon" "$name"
+  [ -n "$tuned" ] && row "tuned" "$tuned"
+  [ -n "$platform" ] && row "Firmware" "$platform"
+  section "#a9b665" "Power"
+  row "Draw" "$draw"
+  row "Battery" "$capacity%${remaining:+, $remaining}"
+  [ -n "$unplugged" ] && row "Unplugged" "$unplugged"
+  row "Health" "$health% of design, $cycles cycles"
+  section "#7daea3" "Processor"
+  row "Usage" "$usage%"
+  row "Clock" "$avg_mhz MHz avg, $max_mhz max"
+  row "Turbo" "$turbo"
+  row "Load" "$load1  $load5  $load15"
+  row "Governor" "$governor${epp:+, $epp}"
+  section "#e78a4e" "Heat"
+  [ -n "$temp" ] && row "Package" "$temp"
+  [ -n "$fan" ] && row "Fan" "$fan"
+  printf '\n<span foreground="#7c6f64">Click for the next profile</span>'
+)
+
+jq -cn --arg text "$icon $current" --arg alt "$current" --arg tooltip "<tt>$tooltip</tt>" \
+  '{text: $text, alt: $alt, class: $alt, tooltip: $tooltip}'
