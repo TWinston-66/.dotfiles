@@ -8,10 +8,20 @@ hyprland_setup() {
   log_step "Applying Hyprland settings"
 
   ### GTK ###
-  # Dark, with the Gruvbox Plus icons and Breeze's cursor, as on KDE.
+  # adw-gtk3, dark, with the Gruvbox Plus icons and Breeze's cursor, as on KDE. The
+  # Gruvbox colours come from the gtk.css the hyprland package stows, which libadwaita
+  # apps read too; teal is the system accent nearest its blue, for apps that don't.
+  gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
+  gsettings set org.gnome.desktop.interface accent-color teal
   gsettings set org.gnome.desktop.interface color-scheme prefer-dark
   gsettings set org.gnome.desktop.interface icon-theme Gruvbox-Plus-Dark
   gsettings set org.gnome.desktop.interface cursor-theme breeze_cursors
+
+  # Flatpak apps see gtk-4.0/gtk.css only when let in, both to the folder and to the repo
+  # its stowed link points into.
+  flatpak override --user \
+    --filesystem=xdg-config/gtk-4.0:ro \
+    --filesystem="$DOTFILES_DIR/hyprland/.config/gtk-4.0:ro"
 
   ### QT ###
   # Breeze in the Gruvbox palette the hyprland package stows into qt6ct/colors, with the

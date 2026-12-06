@@ -23,5 +23,6 @@ network-manager-applet # network, in the tray
 blueman # Bluetooth, in the tray
 pavucontrol # sound
 qt6ct # Qt apps' theme outside Plasma
+adw-gtk3-theme # GTK 3 apps in libadwaita's look, which gtk.css colours
 # greetd and tuigreet, the login screen, are installed by desktop.sh, which keeps them when
 # switching back (removing greetd would stop it, and the session it started).
