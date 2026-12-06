@@ -4,7 +4,9 @@
 hyprland # COPR nett00n/hyprland, as are the hypr* tools, its portal and waybar
 hyprlock # lock screen
 hypridle # locks and turns the screens off when idle
-hyprpaper # the wallpaper
+lz4-devel # the next three build awww, the wallpaper (upstream.sh)
+wayland-devel
+wayland-protocols-devel
 hyprsunset # the night light
 hyprpolkitagent # asks for passwords when an app needs root
 hyprland-guiutils # Hyprland's own dialogs, which it asks for at startup

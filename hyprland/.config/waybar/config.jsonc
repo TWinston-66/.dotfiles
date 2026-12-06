@@ -96,11 +96,13 @@
     "tooltip-format-activated": "Staying awake",
     "tooltip-format-deactivated": "Locks after 5 minutes idle"
   },
-  // Another picture from ~/Pictures/Wallpapers, on the desktop and the lock screen.
+  // Another picture from ~/Pictures/Wallpapers, on the desktop and the lock screen, growing
+  // out from the button. Right-clicking turns its Gruvbox recolouring off or on.
   "custom/wallpaper": {
     "format": "󰸉",
-    "tooltip-format": "Next wallpaper",
-    "on-click": "$HOME/.local/bin/wallpaper next"
+    "tooltip-format": "Next wallpaper (right-click: Gruvbox colours on or off)",
+    "on-click": "$HOME/.local/bin/wallpaper next",
+    "on-click-right": "$HOME/.local/bin/wallpaper gruvbox"
   },
   "clock": {
     "format": "{:%a %b %d  %H:%M}",

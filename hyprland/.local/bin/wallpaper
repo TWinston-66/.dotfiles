@@ -1,38 +1,105 @@
 #!/usr/bin/env bash
 
 # The wallpaper, a different one each login: picks a picture at random from
-# ~/Pictures/Wallpapers (PNG, JPEG, WebP or SVG, in subfolders too), never the last one
-# when there's a choice, and links it as ~/.local/state/wallpaper, which hyprpaper and
-# hyprlock both show. With the folder empty, the Fedora stripes this package stows.
-# Hyprland runs it at startup, before hyprpaper. `wallpaper next` (Waybar's wallpaper
-# button) picks another and has hyprpaper show it straight away.
+# ~/Pictures/Wallpapers (PNG, JPEG or WebP, in subfolders too), never the last one when
+# there's a choice, and links it as ~/.local/state/wallpaper, which awww and hyprlock both
+# show. With the folder empty, the Fedora stripes this package stows.
+#
+# Pictures are shown recoloured to Gruvbox Material by gowall (the gruvbox-material theme
+# in gowall/config.yml), each kept in ~/.cache/wallpapers once made, so only a picture's
+# first showing waits for it. The original link, ~/.local/state/wallpaper-original, keeps
+# the picture itself.
+#
+#   wallpaper          picks one and fades it in, once awww's daemon is up (at login)
+#   wallpaper next     picks another, growing it out from the cursor (Waybar's button)
+#   wallpaper gruvbox  turns the recolouring off or on, wiping across to the other
+#                      (right-clicking the button); off is remembered in
+#                      ~/.local/state/wallpaper-gruvbox-off
 
 set -euo pipefail
 
 DIR="$HOME/Pictures/Wallpapers"
-LINK="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
+LINK="$STATE/wallpaper"
+ORIGINAL="$STATE/wallpaper-original"
+GRUVBOX_OFF="$STATE/wallpaper-gruvbox-off"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/wallpapers"
 FALLBACK="$HOME/.local/share/wallpapers/fedora-stripes.png"
 
-mkdir -p "$DIR" "${LINK%/*}"
+mkdir -p "$DIR" "$STATE"
 
-current="$(readlink "$LINK" 2>/dev/null || true)"
-mapfile -t pictures < <(find -L "$DIR" -type f \
-  \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' -o -iname '*.svg' \))
+pick() {
+  local current picture pictures choices=()
+  current="$(readlink "$ORIGINAL" 2>/dev/null || true)"
+  mapfile -t pictures < <(find -L "$DIR" -type f \
+    \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \))
 
-if [ "${#pictures[@]}" -eq 0 ]; then
-  pick="$FALLBACK"
-else
-  choices=()
+  if [ "${#pictures[@]}" -eq 0 ]; then
+    echo "$FALLBACK"
+    return
+  fi
   for picture in "${pictures[@]}"; do
     [ "$picture" = "$current" ] || choices+=("$picture")
   done
   [ "${#choices[@]}" -gt 0 ] || choices=("${pictures[@]}")
-  pick="${choices[RANDOM % ${#choices[@]}]}"
-fi
+  echo "${choices[RANDOM % ${#choices[@]}]}"
+}
 
-ln -sfn "$pick" "$LINK"
+# The picture to show for an original: its Gruvbox copy, made now if it isn't cached yet
+# (named for the original's path and when it last changed, so an edited picture is made
+# again), or the original itself while recolouring is off, for the stripes (Gruvbox
+# already), or if gowall is missing or fails.
+recoloured() {
+  local original="$1" key copy
+  if [ -e "$GRUVBOX_OFF" ] || [ "$original" = "$FALLBACK" ] || ! command -v gowall >/dev/null; then
+    echo "$original"
+    return
+  fi
+  key="$(printf '%s %s' "$original" "$(stat -c %Y "$original")" | sha1sum | cut -c1-12)"
+  copy="$CACHE/$(basename "${original%.*}")-$key.png"
+  if [ ! -s "$copy" ]; then
+    mkdir -p "$CACHE"
+    gowall convert "$original" -t gruvbox-material --output "$copy" >/dev/null 2>&1 || {
+      rm -f "$copy"
+      echo "$original"
+      return
+    }
+  fi
+  echo "$copy"
+}
 
-if [ "${1:-}" = next ]; then
-  # Every monitor (the empty name before the comma), cropped to fill as in hyprpaper.conf.
-  hyprctl hyprpaper wallpaper ",$LINK,cover" >/dev/null
-fi
+# Where the cursor is on the focused monitor, as fractions of its width and height from the
+# bottom-left corner, which is how awww places the centre of its grow transition.
+cursor_position() {
+  local x y
+  read -r x y < <(hyprctl -j cursorpos | jq -r '"\(.x) \(.y)"')
+  hyprctl -j monitors | jq -r --argjson x "$x" --argjson y "$y" '
+    .[] | select(.focused)
+    | ((.width / .scale) as $w | (.height / .scale) as $h
+       | "\(($x - .x) / $w) \(1 - ($y - .y) / $h)")' |
+    { read -r fx fy && LC_NUMERIC=C printf '%.3f,%.3f' "$fx" "$fy"; }
+}
+
+# Links the original and the picture shown for it, then has awww show that, with the
+# transition given.
+show() {
+  ln -sfn "$1" "$ORIGINAL"
+  ln -sfn "$(recoloured "$1")" "$LINK"
+  shift
+  awww img "$LINK" --transition-fps 60 "$@"
+}
+
+case "${1:-}" in
+next)
+  show "$(pick)" --transition-type grow --transition-duration 1.2 --transition-pos "$(cursor_position)"
+  ;;
+gruvbox)
+  if [ -e "$GRUVBOX_OFF" ]; then rm "$GRUVBOX_OFF"; else touch "$GRUVBOX_OFF"; fi
+  show "$(readlink "$ORIGINAL" 2>/dev/null || pick)" --transition-type wipe --transition-angle 30 --transition-duration 1
+  ;;
+*)
+  # Hyprland starts awww's daemon alongside this; it's given a few seconds to come up.
+  for _ in $(seq 50); do awww query >/dev/null 2>&1 && break; sleep 0.1; done
+  show "$(pick)" --transition-type fade --transition-duration 0.8
+  ;;
+esac

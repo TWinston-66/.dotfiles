@@ -1,0 +1,33 @@
+# gowall, which the wallpaper script recolours pictures with: Gruvbox Material's palette,
+# with its darker backgrounds and the dim tints of each colour (bg_visual_*) so shadows and
+# gradients have somewhere to go. No preview in the terminal, as the script runs it unseen.
+EnableImagePreviewing: false
+themes:
+  - name: "gruvbox-material"
+    colors:
+      # backgrounds, darkest first
+      - "#1b1b1b"
+      - "#282828"
+      - "#32302f"
+      - "#45403d"
+      - "#5a524c"
+      # greys and foreground
+      - "#7c6f64"
+      - "#928374"
+      - "#a89984"
+      - "#d4be98"
+      - "#ddc7a1"
+      # colours
+      - "#ea6962"
+      - "#e78a4e"
+      - "#d8a657"
+      - "#a9b665"
+      - "#89b482"
+      - "#7daea3"
+      - "#d3869b"
+      # their dim tints
+      - "#4c3432"
+      - "#4f422e"
+      - "#3b4439"
+      - "#374141"
+      - "#443840"

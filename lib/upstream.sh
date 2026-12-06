@@ -10,6 +10,7 @@ FEDORA_GO_TOOLS=(
   github.com/jesseduffield/lazydocker
   github.com/joshmedeski/sesh/v2
   github.com/arl/gitmux
+  github.com/Achno/gowall # recolours Hyprland's wallpapers to Gruvbox
 )
 
 enable_copr() {
@@ -233,6 +234,22 @@ install_librepods() {
   curl -fsSL -o "$HOME/.local/share/icons/hicolor/256x256/apps/$id.png" "$assets/icon.png"
   curl -fsSL "$assets/$id.desktop" | sed "s|^Exec=.*|Exec=$bin|" >"$launcher"
   sed "s|^Exec=.*|Exec=$bin --start-minimized|" "$launcher" >"$HOME/.config/autostart/$id.desktop"
+}
+
+AWWW_TAG=v0.12.1
+
+# awww, Hyprland's wallpaper (formerly swww), which fades and grows one picture into the
+# next, built with cargo into ~/.local/bin from its tag on Codeberg; fedora-hyprland.txt
+# brings what it builds against. Built again only when AWWW_TAG changes, which cargo's list
+# of what it installed records.
+install_awww() {
+  [ "$DOTFILES_DESKTOP" = hyprland ] || return 0
+  if cargo install --list --root "$HOME/.local" 2>/dev/null | grep -qF "?tag=$AWWW_TAG#"; then
+    log_info "awww already installed"
+    return
+  fi
+  run_step "Building awww" cargo install --locked --force --root "$HOME/.local" \
+    --git https://codeberg.org/LGFae/awww --tag "$AWWW_TAG" awww awww-daemon
 }
 
 # BlueZ's experimental D-Bus interfaces, for LibrePods, which watches through one of them

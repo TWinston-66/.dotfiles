@@ -50,8 +50,10 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE QT_QPA_PLATFORMTHEME XCURSOR_THEME XCURSOR_SIZE"
         .. " && systemctl --user start hyprland-session.target"
         .. " && systemctl --user start hyprpolkitagent")
-    -- A new wallpaper from ~/Pictures/Wallpapers each login, picked before hyprpaper reads it.
-    hl.exec_cmd("$HOME/.local/bin/wallpaper; hyprpaper")
+    -- awww draws the wallpaper, and the wallpaper script fades in a new one from
+    -- ~/Pictures/Wallpapers each login, once awww is up.
+    hl.exec_cmd("awww-daemon")
+    hl.exec_cmd("$HOME/.local/bin/wallpaper")
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
     hl.exec_cmd("hypridle")
@@ -183,8 +185,8 @@ hl.config({
 ----  MISC  ----
 ----------------
 
--- Gruvbox's background, in place of the default wallpapers and logo, until hyprpaper
--- draws the wallpaper (hyprpaper.conf).
+-- Gruvbox's background, in place of the default wallpapers and logo, until awww fades the
+-- wallpaper in.
 hl.config({
     misc = {
         force_default_wallpaper = 0,

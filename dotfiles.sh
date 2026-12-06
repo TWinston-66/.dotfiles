@@ -87,6 +87,7 @@ setup_fedora() {
   install_criterion
   install_credentialsd
   install_librepods
+  install_awww
   bluez_experimental
   desktop_finish
   install_ssh_key
