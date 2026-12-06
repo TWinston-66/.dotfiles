@@ -18,6 +18,9 @@
 
 set -euo pipefail
 
+# awww and gowall are built into ~/.local/bin, which Hyprland's and Waybar's PATH lacks.
+PATH="$HOME/.local/bin:$PATH"
+
 DIR="$HOME/Pictures/Wallpapers"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
 LINK="$STATE/wallpaper"

@@ -51,8 +51,9 @@ hl.on("hyprland.start", function ()
         .. " && systemctl --user start hyprland-session.target"
         .. " && systemctl --user start hyprpolkitagent")
     -- awww draws the wallpaper, and the wallpaper script fades in a new one from
-    -- ~/Pictures/Wallpapers each login, once awww is up.
-    hl.exec_cmd("awww-daemon")
+    -- ~/Pictures/Wallpapers each login, once awww is up. By path, as the session's PATH
+    -- doesn't have ~/.local/bin, where upstream.sh builds it.
+    hl.exec_cmd("$HOME/.local/bin/awww-daemon")
     hl.exec_cmd("$HOME/.local/bin/wallpaper")
     hl.exec_cmd("waybar")
     hl.exec_cmd("swaync")
