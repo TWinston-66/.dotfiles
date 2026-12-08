@@ -63,7 +63,8 @@ window#waybar {
 #custom-nightlight,
 #custom-notifications,
 #idle_inhibitor,
-#custom-wallpaper {
+#custom-wallpaper,
+#custom-capslock {
   padding: 0 7px;
   margin: 3px 1px;
   border-radius: 8px;
@@ -96,6 +97,12 @@ window#waybar {
 #idle_inhibitor.activated {
   color: #282828;
   background: #89b482;
+}
+
+/* Only there while Caps Lock is on, so always filled, in the blue accent. */
+#custom-capslock {
+  color: #282828;
+  background: #7daea3;
 }
 
 #clock {

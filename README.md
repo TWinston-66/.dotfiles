@@ -95,11 +95,12 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    to `~/Videos/Recordings` (again, or the red dot in Waybar, to stop), Super+L to lock, Super+Ctrl+arrows to
    resize and Super+Ctrl+R to even it out again, Super+Enter for fullscreen,
    Super+Shift+arrows to swap windows, Super+V for the clipboard history (cliphist, in
-   fuzzel; Shift+Delete forgets an entry) with Super+Shift+V to float a window, and Super+M for the power menu (lock,
-   sleep, log out, restart, shut down). Beside the workspaces, Waybar has buttons for do
+   fuzzel; Shift+Delete forgets an entry) with Super+Shift+V to float a window, Super+M for the power menu (lock,
+   sleep, log out, restart, shut down), and Alt+Tab back to the window used last (Tab again
+   with Alt held to go further back, Shift+Tab forward). Beside the workspaces, Waybar has buttons for do
    not disturb, the night light (hyprsunset), the notification list, which slides in from
    the right as on macOS (also Super+N), and a coffee cup that keeps the screens from
-   locking or turning off. A red light shows while an app uses the mic or captures the
+   locking or turning off, then a mark that's there only while Caps Lock is on. A red light shows while an app uses the mic or captures the
    screen, and the sound island adds a red crossed-out mic while the mic is muted
    (middle-click toggles it). While anything plays, an island before the tray shows what
    (click to pause, scroll to skip, right-click for another player). Each workspace button shows an icon for each window on it. The
@@ -108,7 +109,10 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    The cursor is Capitaine Cursors in Gruvbox. The lock screen greets you above the time and
    date and shows the battery and what's playing, and the screen dims 30 seconds before it locks. Right-clicking the volume picks the sound output, and
    right-clicking the battery opens the power menu. Critical notifications warn at 20%, 10% and
-   5% battery, before UPower turns the laptop off at 2%.
+   5% battery, before UPower turns the laptop off at 2%. Critical notifications play a sound,
+   as do plugging in and unplugging (from Plasma's Ocean theme); others stay silent.
+   Closing the lid with another screen plugged in turns the laptop's panel off, and opening
+   it brings the panel back.
 
 ## Configs
 

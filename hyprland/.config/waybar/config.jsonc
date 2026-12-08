@@ -1,5 +1,6 @@
 // The bar along the top, in islands: workspaces and the actions on the left (do not
-// disturb, the night light, the notification list, staying awake and the next wallpaper),
+// disturb, the night light, the notification list, staying awake, the next wallpaper and,
+// while it's on, Caps Lock),
 // the 24-hour clock in the middle, and on the right a red dot while recording the screen, a red light while the mic or screen is in use, what's playing (while anything is), the system tray (Tailscale, network,
 // Bluetooth, Solaar), sound, brightness, the power profile and the battery with its percentage. Right-clicking the sound picks the
 // output, and right-clicking the battery opens the power menu.
@@ -50,7 +51,7 @@
   // Each fills with its colour while it's on, but for the wallpaper button, which only acts.
   "group/actions": {
     "orientation": "inherit",
-    "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "idle_inhibitor", "custom/wallpaper"]
+    "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "idle_inhibitor", "custom/wallpaper", "custom/capslock"]
   },
   // swaync's state, which it sends whenever it changes: dnd- in front while do not disturb
   // is on, and -notification at the end while there's any to read.
@@ -103,6 +104,14 @@
     "tooltip-format": "Next wallpaper (right-click: Gruvbox colours on or off)",
     "on-click": "$HOME/.local/bin/wallpaper next",
     "on-click-right": "$HOME/.local/bin/wallpaper gruvbox"
+  },
+  // A filled mark only while Caps Lock is on, and nothing while it's off. Hyprland signals 11
+  // when the key is let go, as Waybar can't read the keyboard itself without the input group.
+  "custom/capslock": {
+    "exec": "hyprctl devices -j | jq -c 'if any(.keyboards[]; .capsLock) then {text: \"󰪛\", tooltip: \"Caps Lock is on\", class: \"on\"} else {text: \"\"} end'",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 11
   },
   "clock": {
     "format": "{:%a %b %d  %H:%M}",

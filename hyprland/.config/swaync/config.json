@@ -15,6 +15,17 @@
   "relative-timestamps": true,
   "hide-on-clear": true,
   "text-empty": "No Notifications",
+  "scripts": {
+    "battery-sound": {
+      "app-name": "^Battery$",
+      "urgency": "Critical",
+      "exec": "pw-play /usr/share/sounds/ocean/stereo/battery-low.oga"
+    },
+    "critical-sound": {
+      "urgency": "Critical",
+      "exec": "pw-play /usr/share/sounds/ocean/stereo/dialog-warning.oga"
+    }
+  },
   "widgets": ["title", "notifications"],
   "widget-config": {
     "title": {

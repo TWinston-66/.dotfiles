@@ -30,6 +30,50 @@ hl.monitor({
 local machine = os.getenv("HOME") .. "/.config/hypr/machine.lua"
 if io.open(machine) then dofile(machine) end
 
+-- Closing the lid with another screen plugged in turns the laptop's panel off, moving its
+-- workspaces to the other screen, and logind doesn't sleep while docked. Opening the lid,
+-- or unplugging the last other screen while it's shut, reloads the config, which puts the
+-- panel back as the rules above have it. Plugging a screen in with the lid shut turns the
+-- panel off then. The lid's state at a reload comes from ACPI, which the x86 laptop has.
+local panel = "eDP-1"
+local lidClosed = false
+local acpi = io.popen("cat /proc/acpi/button/lid/*/state 2>/dev/null")
+if acpi then
+    lidClosed = acpi:read("a"):find("closed") ~= nil
+    acpi:close()
+end
+
+local function otherScreens()
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.name ~= panel then return true end
+    end
+    return false
+end
+
+local function panelOffIfShut()
+    if lidClosed and otherScreens() then
+        hl.monitor({ output = panel, disabled = true })
+    end
+end
+panelOffIfShut()
+
+hl.bind("switch:on:Lid Switch", function ()
+    lidClosed = true
+    panelOffIfShut()
+end, { locked = true })
+hl.bind("switch:off:Lid Switch", function ()
+    lidClosed = false
+    hl.exec_cmd("hyprctl reload")
+end, { locked = true })
+hl.on("monitor.added", function (m)
+    if not m or m.name ~= panel then panelOffIfShut() end
+end)
+hl.on("monitor.removed", function (m)
+    if (not m or m.name ~= panel) and lidClosed and not otherScreens() then
+        hl.exec_cmd("hyprctl reload")
+    end
+end)
+
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -364,6 +408,42 @@ hl.bind(mainMod .. " + SHIFT + left",  hl.dsp.window.swap({ direction = "left" }
 hl.bind(mainMod .. " + SHIFT + right", hl.dsp.window.swap({ direction = "right" }))
 hl.bind(mainMod .. " + SHIFT + up",    hl.dsp.window.swap({ direction = "up" }))
 hl.bind(mainMod .. " + SHIFT + down",  hl.dsp.window.swap({ direction = "down" }))
+
+-- Alt+Tab goes back to the window used last, on any workspace, as Cmd+Tab does on the Mac:
+-- each further Tab with Alt held goes one further back through the windows, most recent
+-- first, and Shift+Tab one forward again. Letting go of Alt ends it, so the next Alt+Tab
+-- starts from the window it stopped on.
+local switcher = nil -- the windows, most recent first, and how far back, while Alt is held
+
+local function altTab(step)
+    return function ()
+        if not switcher then
+            local windows = {}
+            for _, w in ipairs(hl.get_windows()) do
+                if w.focus_history_id >= 0 then windows[#windows + 1] = w end
+            end
+            table.sort(windows, function (a, b) return a.focus_history_id < b.focus_history_id end)
+            switcher = { windows = windows, index = 0 }
+            local timer
+            timer = hl.timer(function ()
+                if not hl.is_key_down("Alt_L") and not hl.is_key_down("Alt_R") then
+                    timer:set_enabled(false)
+                    switcher = nil
+                end
+            end, { timeout = 50, type = "repeat" })
+        end
+        local n = #switcher.windows
+        if n < 2 then return end
+        switcher.index = (switcher.index + step) % n
+        pcall(hl.dispatch, hl.dsp.focus({ window = switcher.windows[switcher.index + 1] }))
+    end
+end
+hl.bind("ALT + Tab",         altTab(1))
+hl.bind("ALT + SHIFT + Tab", altTab(-1))
+
+-- Caps Lock has Waybar look again whether it's on, for the mark it shows in the actions
+-- island while it is. The key still does its job.
+hl.bind("Caps_Lock", hl.dsp.exec_cmd("pkill -RTMIN+11 waybar"), { release = true, non_consuming = true, ignore_mods = true, locked = true })
 
 
 --------------------------------
