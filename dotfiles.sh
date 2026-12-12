@@ -93,6 +93,7 @@ setup_fedora() {
   stow_packages
   launcher_hide
   tailscale_setup
+  onedrive_setup
   solaar_setup
 
   install_tpm
@@ -112,6 +113,10 @@ setup_fedora() {
   log_info "1. Log out and back in for zsh to become your shell"
   log_info "2. Sign in to Tailscale: sudo tailscale up"
   local step=3
+  if [ -n "${ONEDRIVE_PENDING:-}" ]; then
+    log_info "$step. Sign in to OneDrive: run onedrive, open its link, paste back the address it ends on, then run ~/.dotfiles/dotfiles.sh again to start syncing"
+    step=$((step + 1))
+  fi
   if [ -n "${GREETER_CHANGED:-}" ]; then
     log_info "$step. Reboot for tuigreet's login screen, where F3 picks KDE Plasma or Hyprland"
     step=$((step + 1))
@@ -167,6 +172,22 @@ tailscale_setup() {
   systemctl --user add-wants graphical-session.target tailscale-systray.service 2>&1 | log_lines
   if systemctl --user is-active --quiet graphical-session.target; then
     systemctl --user start --no-block tailscale-systray
+  fi
+}
+
+# OneDrive syncs ~/OneDrive through the user unit Fedora's package ships, run as
+# onedrive --monitor. Signing in happens in a browser, so the unit is enabled only once
+# onedrive has saved its refresh token; until then, the closing steps say how to sign in
+# (ONEDRIVE_PENDING). Enabled for default.target, as the package intends, so it syncs
+# from login to logout on either desktop.
+onedrive_setup() {
+  if [ ! -s "$HOME/.config/onedrive/refresh_token" ]; then
+    ONEDRIVE_PENDING=1
+    return
+  fi
+  if ! systemctl --user is-enabled --quiet onedrive.service; then
+    log_step "Starting OneDrive sync"
+    systemctl --user enable --now onedrive.service 2>&1 | log_lines
   fi
 }
 

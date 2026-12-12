@@ -15,6 +15,7 @@ ghostty # COPR scottames/ghostty
 
 # Apps
 tailscale
+onedrive # abraunegg's OneDrive client, which Fedora packages
 evolution # mail, calendar and contacts
 torbrowser-launcher # Tor Browser
 transmission-qt

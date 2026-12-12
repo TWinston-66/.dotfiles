@@ -68,6 +68,8 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    (Ghostty and gping from COPR) and `packages/flathub.txt` from Flathub, removes the Fedora KDE apps in
    `packages/fedora-remove.txt` (KDE PIM, games, chat, remote desktop and a few
    utilities), and enables Tailscale with its tray icon (accepting advertised routes).
+   OneDrive comes from Fedora's `onedrive` (abraunegg's client) and syncs `~/OneDrive` on
+   both desktops once you've signed in (`onedrive`, then a re-run starts its user unit).
 2. Installs what Fedora doesn't package from upstream: starship, lazygit, lazydocker,
    sesh, gitmux, Zed, the Symbols Nerd Font, the Gruvbox Plus icons, Claude Code, pi,
    Criterion, credentialsd for passkeys in Firefox, LibrePods for AirPods (with BlueZ's
