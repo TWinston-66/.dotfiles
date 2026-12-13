@@ -4,3 +4,4 @@ org.telegram.desktop
 com.discordapp.Discord
 com.stremio.Stremio
 de.haeckerfelix.Shortwave
+org.triliumnotes.Trilium # Trilium Notes
