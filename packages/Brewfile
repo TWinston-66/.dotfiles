@@ -14,19 +14,23 @@ brew "defaultbrowser"
 brew "displayplacer"
 brew "mas"
 brew "rclone"
+brew "tex-fmt" # LaTeX formatter for Zed
 
 cask "zed"
+cask "vscodium"
 cask "skim" # LaTeX live preview (synctex)
 cask "mactex-no-gui"
 cask "ghostty"
 cask "font-symbols-only-nerd-font" # icons in Zed's terminal; Ghostty has its own
 cask "tailscale-app"
 cask "cryptomator"
+cask "trilium-notes" # Flathub on Fedora
 cask "drawio"
 cask "telegram"
 cask "discord"
 cask "docker-desktop"
 cask "iina"
+cask "lightcraft" # photo library and raw developer
 cask "stremio"
 cask "firefox"
 cask "tor-browser"
@@ -34,16 +38,19 @@ cask "transmission"
 cask "ungoogled-chromium" # VIA keyboard config (WebHID)
 cask "rectangle"
 cask "stats" # menu bar system monitor
-cask "balenaetcher"
+cask "etcher"
 cask "claude"
 cask "antigravity-cli"
 cask "google-gemini"
 cask "logi-options+"
 cask "onyx"
+cask "appcleaner"
 
 mas "Amphetamine", id: 937984704
-mas "wBlock", id: 6746388723
 mas "Xcode", id: 497799835
 mas "Pages", id: 361309726
 mas "Numbers", id: 361304891
 mas "Keynote", id: 361285480
+mas "Microsoft Word", id: 462054704
+mas "Microsoft Excel", id: 462058435
+mas "Microsoft PowerPoint", id: 462062816
