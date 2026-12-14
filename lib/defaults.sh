@@ -202,20 +202,23 @@ if command -v dockutil >/dev/null 2>&1; then
     "/System/Applications/Messages.app"
     "/System/Applications/Mail.app"
     "/System/Applications/Reminders.app"
-    "/System/Applications/Notes.app"
+    "/Applications/Trilium Notes.app"
     "/System/Applications/Calendar.app"
     "/Applications/Ghostty.app"
     "/Applications/Zed.app"
+    "/Applications/VSCodium.app"
     "/Applications/Xcode.app"
+    "/Applications/LightCraft.app"
     "/System/Applications/iPhone Mirroring.app"
     "/Applications/SomaFM.app" # iOS app — App Store only, mas can't install it
     "/System/Applications/Passwords.app"
     "/Applications/Cryptomator.app"
     "/System/Applications/System Settings.app"
+    "/System/Applications/Utilities/Activity Monitor.app"
+    "/Applications/OnyX.app"
     "/System/Applications/Siri AI.app"
     "/Applications/Claude.app"
     "/Applications/Gemini.app"
-    "/Applications/OnyX.app"
   )
 
   dockutil --remove all --no-restart >/dev/null 2>&1 || true
