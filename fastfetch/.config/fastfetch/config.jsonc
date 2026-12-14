@@ -20,7 +20,7 @@
     { "type": "title", "format": "{user-name-colored}{at-symbol-colored}{host-name-colored}" },
     { "type": "custom", "format": "{#90}──────────────────────────────" },
     { "type": "os", "key": "󰣛 os", "format": "{pretty-name}" },
-    { "type": "kernel", "key": "󰌽 kernel", "format": "{release}" },
+    { "type": "kernel", "key": "󰌽 kernel", "format": "{sysname} {release}" },
     { "type": "uptime", "key": "󰅐 uptime" },
     // Whichever managers have packages (rpm and Flatpak, or Homebrew), each family one count.
     { "type": "packages", "key": "󰏖 packages", "combined": true },
@@ -38,9 +38,11 @@
     { "type": "terminalfont", "key": "󰉶 font", "format": "{name} {size}pt" },
     { "type": "custom", "format": "{#90}──────────────────────────────" },
     { "type": "host", "key": "󰌢 host", "format": "{name}" },
-    { "type": "cpu", "key": "󰻠 cpu", "format": "{name} ({cores-logical}) @ {freq-max}" },
-    { "type": "gpu", "key": "󰢮 gpu", "format": "{name}", "hideType": "none" },
-    { "type": "display", "key": "󰍹 display", "format": "{width}×{height} @ {refresh-rate} Hz" },
+    { "type": "cpu", "key": "󰻠 cpu", "format": "{name} ({core-types}) @ {freq-max}" },
+    // Apple silicon reports its GPU cores; most Linux drivers report none, so the count is optional.
+    { "type": "gpu", "key": "󰢮 gpu", "format": "{name}{?core-count} ({core-count} cores){?}", "hideType": "none" },
+    // With a monitor plugged in there are two lines, so each says which screen it is.
+    { "type": "display", "key": "󰍹 display", "format": "{width}×{height} @ {refresh-rate} Hz  {#90}{?inch}{inch}″ {?}{type}" },
     { "type": "memory", "key": "󰍛 memory", "format": "{used} / {total}  {percentage}" },
     // On macOS, / shares its APFS container's free space, so its used size is the container's.
     { "type": "disk", "key": "󰋊 disk", "folders": "/", "format": "{size-used} / {size-total}  {size-percentage}" },
