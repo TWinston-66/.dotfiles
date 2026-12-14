@@ -127,6 +127,27 @@ EOT
     log_step "Setting greetd to run tuigreet"
     sudo tee /etc/greetd/config.toml >/dev/null <<<"$config"
   fi
+
+  if [ -n "${DOTFILES_ASAHI:-}" ]; then console_font ter-v28n terminus-fonts-console; fi
+}
+
+# The console's font, which tuigreet draws in, for the MacBook's panel. The kernel's 8x16
+# fills its 3024x1890 at 378 columns, much smaller than on the x86 laptop (1920x1200,
+# about 143 dpi). Terminus at 28 pixels high (14x28) is about as tall there as 16 is on the
+# x86, at 216 columns. systemd-vconsole-setup sets it on each console from the next boot.
+console_font() {
+  local font="$1" package="$2"
+  if ! rpm -q "$package" >/dev/null 2>&1; then
+    log_step "Installing $package"
+    sudo dnf install -y "$package"
+  fi
+  grep -qx "FONT=$font" /etc/vconsole.conf 2>/dev/null && return
+  log_step "Setting the console's font to $font"
+  if grep -q '^FONT=' /etc/vconsole.conf 2>/dev/null; then
+    sudo sed -i "s/^FONT=.*/FONT=$font/" /etc/vconsole.conf
+  else
+    echo "FONT=$font" | sudo tee -a /etc/vconsole.conf >/dev/null
+  fi
 }
 
 # Apps kept off app launchers (KDE's and fuzzel) though installed: what TeX Live brings

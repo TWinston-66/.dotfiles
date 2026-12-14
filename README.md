@@ -62,8 +62,10 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    (Waybar, SwayNotificationCenter, fuzzel, hyprlock, hypridle and the rest), and greetd with
    tuigreet as the login screen from the next boot, in Gruvbox Material
    (`greetd/tuigreet-gruvbox`), greeting you and showing the date and time as the lock screen
-   does. It lists both sessions (F3 picks one) and remembers the last. A machine an earlier
-   version left with Hyprland alone gets Plasma back.
+   does. It lists both sessions (F3 picks one) and remembers the last. On Asahi the console
+   it's drawn in gets Terminus at 28 pixels, about as large on the MacBook's panel as the
+   kernel's font on the x86 laptop's. A machine an earlier version left with Hyprland alone
+   gets Plasma back.
 1. Upgrades the system with dnf and Flatpak, installs `packages/common.txt` and `packages/fedora.txt` with dnf
    (Ghostty and gping from COPR) and `packages/flathub.txt` from Flathub, removes the Fedora KDE apps in
    `packages/fedora-remove.txt` (KDE PIM, games, chat, remote desktop and a few
