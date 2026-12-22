@@ -93,7 +93,9 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    Solaar and the battery percentage.
    For Hyprland, sets the Gruvbox theme for Qt apps (through qt6ct), full-colour Gruvbox Plus
    icons for fuzzel, and checks `hyprland.lua` with Hyprland itself.
-   Its keybindings are Hyprland's defaults, except Alt+Space for the launcher, Super+T for
+   Its keybindings are Hyprland's defaults, except Alt+Space for the menu (Apps first, which opens the launcher, then Capture,
+   Notifications, Style, Settings, Update and Power, each its own list, and anything in any
+   of them, or any app, found by typing at the top; Escape goes back), Super+T for
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
    screenshot of a region, marked up in Satty, Shift+Print to record the screen without sound
    to `~/Videos/Recordings` (again, or the red dot in Waybar, to stop), Super+L to lock, Super+Ctrl+arrows to
@@ -103,7 +105,7 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    sleep, log out, restart, shut down), and Alt+Tab back to the window used last (Tab again
    with Alt held to go further back, Shift+Tab forward). Beside the workspaces, Waybar has buttons for do
    not disturb, the night light (hyprsunset), the notification list, which slides in from
-   the right as on macOS (also Super+N), and a coffee cup that keeps the screens from
+   the right as on macOS (also Super+N), and a coffee cup (or Settings › Stay awake in the menu) that keeps the screens from
    locking or turning off, then a count of dnf and Flatpak updates while there are any (click
    to upgrade with `dotfiles.sh` in a terminal) and a mark that's there only while Caps Lock is on.
    When a network wants you to sign in to a captive portal first, a notification and a yellow
@@ -132,7 +134,7 @@ scheme), and only the current OS's is linked. The `asahi` package, linked on Fed
 alone, holds Ghostty's smaller font size and Hyprland's scale for the MacBook's panel. On Fedora, GTK's colours
 are in the `fedora` package, and the `kde` and `hyprland` packages are linked too (Plasma's
 login script that clears the variables Hyprland leaves in systemd's environment, Hyprland's
-config, Waybar, swaync, fuzzel, hyprlock, hypridle, gowall's Gruvbox theme, and the screenshot, power menu,
+config, Waybar, swaync, fuzzel, hyprlock, hypridle, gowall's Gruvbox theme, and the menu, the screenshot, power menu,
 sound output, night light, wallpaper, updates and captive-portal scripts). Pictures in `~/Pictures/Wallpapers` (the ones in
 `hyprland/Pictures/Wallpapers` are linked there, so every machine has them) take
 turns as the wallpaper and lock screen, a new one each login, drawn by awww, which grows

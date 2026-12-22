@@ -1,5 +1,5 @@
 // The bar along the top, in islands: workspaces and the actions on the left (do not
-// disturb, the night light, the notification list, staying awake, the next wallpaper and,
+// disturb, the night light, the notification list, staying awake (also in the menu), the next wallpaper and,
 // while there are any, updates, and while it's on, Caps Lock),
 // the 24-hour clock in the middle, and on the right a sign-in button while the network is
 // behind a captive portal, a red dot while recording the screen, a red light while the mic or screen is in use, what's playing (while anything is), the system tray (Tailscale, network,
@@ -52,7 +52,7 @@
   // Each fills with its colour while it's on, but for the wallpaper button, which only acts.
   "group/actions": {
     "orientation": "inherit",
-    "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "idle_inhibitor", "custom/wallpaper", "custom/updates", "custom/capslock"]
+    "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "custom/stay-awake", "custom/wallpaper", "custom/updates", "custom/capslock"]
   },
   // swaync's state, which it sends whenever it changes: dnd- in front while do not disturb
   // is on, and -notification at the end while there's any to read.
@@ -90,13 +90,15 @@
     "tooltip": false,
     "on-click": "swaync-client --toggle-panel --skip-wait"
   },
-  // The coffee cup keeps the screens from locking or turning off while it's full, which
-  // hypridle honours.
-  "idle_inhibitor": {
-    "format": "{icon}",
-    "format-icons": { "activated": "󰅶", "deactivated": "󰛊" },
-    "tooltip-format-activated": "Staying awake",
-    "tooltip-format-deactivated": "Locks after 5 minutes idle"
+  // The coffee cup keeps the screens from dimming, locking or turning off while it's full,
+  // through the stay-awake script's idle inhibitor, which hypridle honours. The menu turns it
+  // on and off too; either way the script signals 14.
+  "custom/stay-awake": {
+    "exec": "$HOME/.local/bin/stay-awake",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 14,
+    "on-click": "$HOME/.local/bin/stay-awake toggle"
   },
   // Another picture from ~/Pictures/Wallpapers, on the desktop and the lock screen, growing
   // out from the button. Right-clicking turns its Gruvbox recolouring off or on.

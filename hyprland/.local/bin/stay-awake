@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+
+# Stay awake: keeps the screens from dimming, locking or turning off while it's on, through
+# a systemd idle inhibitor, which hypridle honours. It's a script rather than Waybar's own
+# idle_inhibitor so the menu (Alt+Space) can turn it on and off too.
+#   stay-awake          the coffee cup for Waybar, full while it's on
+#   stay-awake toggle   turns it on or off, and tells Waybar (signal 14)
+#   stay-awake on|off   turns it on or off
+
+set -euo pipefail
+
+WHO="Stay awake"
+
+running() { pgrep -f "^systemd-inhibit --what=idle --who=$WHO " >/dev/null; }
+
+on() {
+  running || setsid -f systemd-inhibit --what=idle --who="$WHO" \
+    --why="Turned on from Waybar or the menu" --mode=block sleep infinity >/dev/null 2>&1
+}
+
+off() { pkill -f "^systemd-inhibit --what=idle --who=$WHO " || true; }
+
+case "${1:-}" in
+toggle) if running; then want=off; else want=on; fi ;;
+on | off) want=$1 ;;
+"")
+  if running; then
+    echo '{"text": "󰅶", "class": "activated", "tooltip": "Staying awake"}'
+  else
+    echo '{"text": "󰛊", "class": "deactivated", "tooltip": "Locks after 5 minutes idle"}'
+  fi
+  exit 0
+  ;;
+*) echo "stay-awake: toggle, on or off" >&2; exit 1 ;;
+esac
+
+"$want"
+# The inhibitor started or gone before Waybar looks, so the cup shows it.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  if [ "$want" = on ]; then running && break; else running || break; fi
+  sleep 0.05
+done
+pkill -RTMIN+14 -x waybar || true

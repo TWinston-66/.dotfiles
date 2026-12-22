@@ -127,7 +127,9 @@ end)
 
 local terminal    = "ghostty"
 local fileManager = "dolphin"
-local menu        = "fuzzel"
+-- The menu (Alt+Space): apps first, then what the desktop can do, all of it found by
+-- typing (the menu script, in fuzzel).
+local menu        = "$HOME/.local/bin/menu"
 local browser     = "firefox"
 
 

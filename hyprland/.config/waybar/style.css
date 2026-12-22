@@ -63,7 +63,7 @@ window#waybar {
 #custom-dnd,
 #custom-nightlight,
 #custom-notifications,
-#idle_inhibitor,
+#custom-stay-awake,
 #custom-wallpaper,
 #custom-updates,
 #custom-capslock {
@@ -75,7 +75,7 @@ window#waybar {
 #custom-dnd { color: #d3869b; }
 #custom-nightlight { color: #e78a4e; }
 #custom-notifications { color: #d8a657; }
-#idle_inhibitor { color: #89b482; }
+#custom-stay-awake { color: #89b482; }
 #custom-wallpaper { color: #a9b665; }
 
 #custom-dnd.dnd-none,
@@ -96,7 +96,7 @@ window#waybar {
   background: #d8a657;
 }
 
-#idle_inhibitor.activated {
+#custom-stay-awake.activated {
   color: #282828;
   background: #89b482;
 }

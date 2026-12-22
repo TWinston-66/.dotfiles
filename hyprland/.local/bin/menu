@@ -1,0 +1,206 @@
+#!/usr/bin/env bash
+
+# The menu on Alt+Space, in fuzzel with the launcher's look: Apps first, then what the
+# desktop can do, gathered by kind (Capture, Notifications, Style, Settings, Update, Power).
+# Picking a kind opens its own list, and Escape there goes back. Everything is found by
+# typing at the top, however deep it is: an app by its name, anything else by its name, its
+# kind or a word for it ("print", "wifi", "reboot"). Picking Apps opens fuzzel's own
+# launcher, which keeps the apps you use most at the top.
+#   menu           the menu
+#   menu <kind>    straight to one kind's list, by its name (menu power)
+
+set -uo pipefail
+
+bin="$HOME/.local/bin"
+config="$HOME/.config/fuzzel/fuzzel.ini"
+
+# Each row: the kind, its icon, the label, words to find it by, and the command. Labels
+# for what can be on or off say what picking them will do, from how things are now.
+rows() {
+  local record dnd awake night gruvbox profile
+  if pgrep -x wf-recorder >/dev/null; then record="Stop recording"; else record="Record the screen"; fi
+  if [ "$(swaync-client --get-dnd 2>/dev/null)" = true ]; then dnd="Turn do not disturb off"; else dnd="Turn do not disturb on"; fi
+  if [ "$("$bin/stay-awake" | jq -r .class)" = activated ]; then
+    awake="Stop staying awake"
+  else
+    awake="Stay awake"
+  fi
+  if pgrep -x hyprsunset >/dev/null; then night="Turn the night light off"; else night="Turn the night light on"; fi
+  if [ -e "${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper-gruvbox-off" ]; then
+    gruvbox="Recolour wallpapers in Gruvbox"
+  else
+    gruvbox="Show wallpapers in their own colours"
+  fi
+  profile=$(busctl get-property org.freedesktop.UPower.PowerProfiles /org/freedesktop/UPower/PowerProfiles \
+    org.freedesktop.UPower.PowerProfiles ActiveProfile 2>/dev/null | awk -F'"' '{print $2}')
+  case "$profile" in
+    power-saver) profile="Power saver" ;; balanced) profile="Balanced" ;; performance) profile="Performance" ;;
+  esac
+
+  # kind | icon | label | words | command
+  cat <<ROWS
+Capture|applets-screenshooter|Screenshot of a region   Print|screenshot capture picture print grab|$bin/screenshot
+Capture|simplescreenrecorder|$record   Shift+Print|record recording video screencast capture|$bin/record
+Capture|clipboard|Clipboard history   Super+V|clipboard copy paste history|$bin/clipboard
+Notifications|preferences-system-notifications|Show notifications   Super+N|notifications list centre center|swaync-client --toggle-panel --skip-wait
+Notifications|notification-daemon|$dnd|dnd do not disturb quiet silence mute notifications|swaync-client --toggle-dnd --skip-wait
+Notifications|notifyconf|Clear all notifications|clear dismiss notifications|swaync-client --close-all --skip-wait
+Settings|preferences-system-power|$awake|stay awake caffeine coffee keep screen on idle lock inhibit|$bin/stay-awake toggle
+Style|preferences-desktop-display-nightcolor|$night|night light warm blue light hyprsunset|$bin/nightlight toggle
+Style|wallpaper|Next wallpaper|wallpaper background picture next|$bin/wallpaper next
+Style|preferences-desktop-theme|$gruvbox|gruvbox wallpaper colours colors recolour gowall|$bin/wallpaper gruvbox
+Settings|sound|Sound output|sound audio output speakers headphones airplay bluetooth|$bin/audio-output
+Settings|multimedia-volume-control|Sound mixer|sound audio volume mixer pavucontrol microphone mic input|pavucontrol
+Settings|bluetooth|Bluetooth|bluetooth devices pair airpods blueman|blueman-manager
+Settings|network|Network connections|network wifi wi-fi ethernet vpn connections|nm-connection-editor
+Settings|webbrowser-app|Network sign-in page|captive portal wifi wi-fi hotel sign in login network|$bin/captive-portal open
+Settings|preferences-system-power|Next power profile (now ${profile:-unknown})|power profile performance balanced saver battery tuned|$bin/power-profile next
+Settings|solaar|Logitech devices|logitech solaar mouse keyboard|solaar
+Update|update|Update everything|update upgrade dnf flatpak packages dotfiles|$bin/updates run
+Power|system-lock-screen|Lock   Super+L|lock screen|$bin/power-menu lock
+Power|system-suspend|Sleep|sleep suspend|$bin/power-menu sleep
+Power|system-log-out|Log out|log out logout sign out exit quit|$bin/power-menu logout
+Power|system-reboot|Restart|restart reboot|$bin/power-menu restart
+Power|system-shutdown|Shut down|shut down shutdown power off poweroff halt|$bin/power-menu shutdown
+ROWS
+}
+
+# Each kind's icon, in the order they're listed, after Apps.
+kinds=(Capture Notifications Style Settings Update Power)
+declare -A kind_icon=(
+  [Capture]=applets-screenshooter [Notifications]=preferences-system-notifications
+  [Style]=preferences-desktop-theme [Settings]=preferences-system [Update]=update
+  [Power]=system-shutdown
+)
+
+# Every app the launcher shows, from the same .desktop files: the first with each id wins
+# (yours in ~/.local/share/applications, which hide some, before the system's), leaving
+# out those hidden, or kept for other desktops. Lines of the id, name, words, icon and
+# whether it runs in a terminal.
+apps() {
+  local dir file id
+  local -A seen=()
+  local files=()
+  local IFS=:
+  for dir in "${XDG_DATA_HOME:-$HOME/.local/share}" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+    [ -d "$dir/applications" ] || continue
+    while IFS= read -r -d '' file; do
+      id=${file#"$dir/applications/"}
+      id=${id//\//-}
+      [ -n "${seen[$id]:-}" ] && continue
+      seen[$id]=1
+      files+=("$file")
+    done < <(find -L "$dir/applications" -name '*.desktop' -print0 2>/dev/null)
+  done
+  [ "${#files[@]}" -gt 0 ] || return 0
+  awk -v desktop="${XDG_CURRENT_DESKTOP:-Hyprland}" '
+    function flush() {
+      if (file != "" && type == "Application" && name != "" && !hide) {
+        id = file; sub(/^.*\/applications\//, "", id); gsub(/\//, "-", id)
+        printf "%s\t%s\t%s %s\t%s\t%s\n", id, name, name, generic, icon, terminal
+      }
+    }
+    function listed(list,    n, parts, i) {
+      n = split(list, parts, ";")
+      for (i = 1; i <= n; i++) if (parts[i] == desktop) return 1
+      return 0
+    }
+    FNR == 1 { flush(); file = FILENAME; section = ""; type = name = generic = icon = terminal = ""; hide = 0 }
+    /^\[/ { section = $0; next }
+    section != "[Desktop Entry]" { next }
+    { key = $0; sub(/=.*/, "", key); value = substr($0, length(key) + 2) }
+    key == "Type" { type = value }
+    key == "Name" { name = value }
+    key == "GenericName" { generic = value }
+    key == "Icon" { icon = value }
+    key == "Terminal" { terminal = value }
+    key == "NoDisplay" && value == "true" { hide = 1 }
+    key == "Hidden" && value == "true" { hide = 1 }
+    key == "OnlyShowIn" && !listed(value) { hide = 1 }
+    key == "NotShowIn" && listed(value) { hide = 1 }
+    END { flush() }
+  ' "${files[@]}" | sort -t$'\t' -k2,2f
+}
+
+# Opens an app by its .desktop id; one that runs in a terminal opens in Ghostty, as the
+# launcher's do.
+launch() {
+  local id=$1 terminal=$2 file="" dir cmd
+  if [ "$terminal" = true ]; then
+    local IFS=:
+    for dir in "${XDG_DATA_HOME:-$HOME/.local/share}" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+      [ -e "$dir/applications/$id" ] && { file="$dir/applications/$id"; break; }
+    done
+    unset IFS
+    cmd=$(sed -n '/^\[Desktop Entry\]/,/^\[/{s/^Exec=//p}' "$file" | head -n 1 | sed -E 's/ ?%[fFuUdDnNickvm]//g; s/%%/%/g')
+    setsid -f ghostty -e sh -c "$cmd" >/dev/null 2>&1
+  else
+    setsid -f gtk-launch "$id" >/dev/null 2>&1
+  fi
+}
+
+run() { setsid -f sh -c "$1" >/dev/null 2>&1; }
+
+# A fuzzel list from lines of label, words and icon, printing the picked line's number.
+pick() {
+  local prompt=$1 lines=$2
+  awk -F'\t' '{ printf "%s\t%s\0icon\037%s\n", $1, $2, $3 }' |
+    fuzzel --dmenu --config "$config" --prompt "$prompt" --placeholder "${3:-}" \
+      --with-nth=1 --match-nth=2 --index --only-match --lines "$lines"
+}
+
+# One kind's list. Escape goes back to the menu, unless it was opened on its own.
+submenu() {
+  local kind=$1 standalone=${2:-} labels=() commands=() k icon label words command index
+  while IFS='|' read -r k icon label words command; do
+    [ "$k" = "$kind" ] || continue
+    labels+=("$label"$'\t'"$label $words"$'\t'"$icon")
+    commands+=("$command")
+  done < <(rows)
+  if index=$(printf '%s\n' "${labels[@]}" | pick "$kind  " "${#labels[@]}"); then
+    run "${commands[$index]}"
+  elif [ -z "$standalone" ]; then
+    main
+  fi
+}
+
+main() {
+  local lines=() actions=() kind k icon label words command id name match terminal index action
+  lines+=("Apps"$'\t'"apps applications programs launcher"$'\t'"applications-all")
+  actions+=("apps")
+  for kind in "${kinds[@]}"; do
+    lines+=("$kind"$'\t'"$kind"$'\t'"${kind_icon[$kind]}")
+    actions+=("kind:$kind")
+  done
+  # Below the kinds, out of sight until a search brings them up: everything in them, then
+  # the apps.
+  while IFS='|' read -r k icon label words command; do
+    lines+=("$k › $label"$'\t'"$label $k $words"$'\t'"$icon")
+    actions+=("run:$command")
+  done < <(rows)
+  while IFS=$'\t' read -r id name match icon terminal; do
+    lines+=("$name"$'\t'"$match"$'\t'"${icon:-application-x-executable}")
+    actions+=("app:$terminal:$id")
+  done < <(apps)
+
+  index=$(printf '%s\n' "${lines[@]}" | pick "  " "$(( ${#kinds[@]} + 1 ))" "Search apps and everything else") || exit 0
+  action=${actions[$index]}
+  case "$action" in
+    apps) exec fuzzel --config "$config" ;;
+    kind:*) submenu "${action#kind:}" ;;
+    run:*) run "${action#run:}" ;;
+    app:*)
+      action=${action#app:}
+      launch "${action#*:}" "${action%%:*}"
+      ;;
+  esac
+}
+
+if [ -n "${1:-}" ]; then
+  for kind in "${kinds[@]}"; do
+    [ "${kind,,}" = "${1,,}" ] && { submenu "$kind" standalone; exit 0; }
+  done
+  echo "menu: no kind called $1 (${kinds[*]})" >&2
+  exit 1
+fi
+main

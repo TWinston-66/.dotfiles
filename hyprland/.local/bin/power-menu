@@ -3,16 +3,23 @@
 # Lock, sleep, log out, restart or shut down, picked in fuzzel as Waybar's menus are (Esc
 # cancels), with the harmless Lock first, so Enter alone never ends anything. Super+M and
 # right-clicking Waybar's battery run it. hyprshutdown, where installed, closes apps first.
+#   power-menu                                       the picker
+#   power-menu lock|sleep|logout|restart|shutdown    one of them straight away (from the menu)
 
 set -euo pipefail
 
-choice="$(printf '%s\n' '󰌾  Lock' '󰒲  Sleep' '󰍃  Log out' '󰜉  Restart' '󰐥  Shut down' |
-  fuzzel --dmenu --config "$HOME/.config/fuzzel/menu.ini" --width 16)" || exit 0
+if [ -n "${1:-}" ]; then
+  choice=$1
+else
+  choice="$(printf '%s\n' '󰌾  Lock' '󰒲  Sleep' '󰍃  Log out' '󰜉  Restart' '󰐥  Shut down' |
+    fuzzel --dmenu --config "$HOME/.config/fuzzel/menu.ini" --width 16)" || exit 0
+  choice="${choice#*  }"
+fi
 
-case "${choice#*  }" in
-Lock) exec loginctl lock-session ;;
-Sleep) exec systemctl suspend ;;
-'Log out')
+case "$choice" in
+Lock | lock) exec loginctl lock-session ;;
+Sleep | sleep) exec systemctl suspend ;;
+'Log out' | logout)
   if command -v hyprshutdown >/dev/null 2>&1; then exec hyprshutdown; fi
   # Hyprland's daemons stop first, or they crash as Hyprland exits from under them, and
   # Fedora's crash reporter shows each at the next Plasma login: the session's systemd
@@ -20,9 +27,11 @@ Sleep) exec systemctl suspend ;;
   # hyprland.lua starts itself.
   systemctl --user stop graphical-session.target || true
   pkill -x hypridle || true
+  "$HOME/.local/bin/stay-awake" off # Its inhibitor would keep the next session awake too.
   "$HOME/.local/bin/awww" kill >/dev/null 2>&1 || true
   exec hyprctl dispatch 'hl.dsp.exit()'
   ;;
-Restart) exec systemctl reboot ;;
-'Shut down') exec systemctl poweroff ;;
+Restart | restart) exec systemctl reboot ;;
+'Shut down' | shutdown) exec systemctl poweroff ;;
+*) echo "power-menu: no $choice (lock, sleep, logout, restart, shutdown)" >&2; exit 1 ;;
 esac
