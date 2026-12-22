@@ -35,7 +35,9 @@ CONTAINERFILE
   fi
 fi
 
-# Downloads are kept in a volume, so later runs fetch only what's new since.
-podman run --rm -v "$DOTFILES_DIR":/dotfiles:ro,Z -v dotfiles-test-dnf-cache:/var/cache/libdnf5:Z \
+# Downloads are kept in a volume, so later runs fetch only what's new since. The repo is
+# mounted read-only with a shared SELinux label (z, not Z), so other tests' containers can
+# mount it at the same time.
+podman run --rm -v "$DOTFILES_DIR":/dotfiles:ro,z -v dotfiles-test-dnf-cache:/var/cache/libdnf5:z \
   "$IMAGE" bash -c 'echo keepcache=True >>/etc/dnf/dnf.conf && exec bash /dotfiles/tests/desktops-inner.sh'
 

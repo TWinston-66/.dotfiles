@@ -155,13 +155,21 @@ Bumping `VERSION` on `main` publishes a GitHub release.
 ## Test
 
 ```sh
-tests/check-configs.sh   # ShellCheck, and Hyprland and its tools (Waybar, fuzzel, swaync, hypr*) read their configs
+tests/all.sh             # all of them at once, each into its own log
+tests/check-configs.sh   # every config and script read by its own program, as Fedora and as Asahi
+tests/scripts.sh         # what the Waybar scripts (captive-portal, updates, stay-awake) do
 tests/stow.sh            # both desktops' links, in a throwaway HOME
-tests/desktops.sh        # both desktops installed, from Fedora KDE or Hyprland alone, in a Fedora KDE container
+tests/desktops.sh        # the package lists, and both desktops installed, in a Fedora KDE container
 ```
 
-The first and last run in rootless podman containers, built on first use (`--rebuild`
-builds them again), and change nothing on the machine.
+`check-configs.sh` runs ShellCheck and has Hyprland, hypridle, fuzzel, Ghostty, tmux, git,
+ssh, udev and desktop-file-validate read what they read, checks Waybar's modules and that
+each script a config runs is there, and parses every JSON, YAML and TOML file. Where a
+program only reports errors, it's shown a broken config first, so the check is known to
+work. `scripts.sh` and `stow.sh` run in a throwaway HOME, the first with stand-ins for
+nmcli, tailscale, firefox, dnf and the rest. `check-configs.sh` and `desktops.sh` run in
+rootless podman containers, built on first use (`--rebuild` builds them again). None of
+them change anything on the machine, and they can run at the same time.
 
 ## License
 

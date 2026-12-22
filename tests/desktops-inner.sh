@@ -4,6 +4,8 @@
 # /dotfiles. Installs both desktops with desktop.sh's own function from each starting point
 # a machine can be in: Fedora KDE as installed, KDE's removal stored for the next boot by
 # an earlier setup that kept one desktop at a time, and Hyprland alone after that reboot.
+# Before that it checks the package lists name only what Fedora and Flathub have, and after,
+# that removing fedora-remove.txt's apps leaves both desktops whole.
 
 set -euo pipefail
 
@@ -53,6 +55,25 @@ hyprland_alone() {
     plasma-workspace plasma-desktop kwin plasma-login-manager kscreenlocker >/dev/null
 }
 
+echo "======== the package lists ========"
+# The image installs common.txt and fedora.txt with --skip-unavailable, so a name the repos
+# don't have (a typo, or a package Fedora dropped) shows up here as not installed.
+unavailable=""
+for pkg in $(list common.txt) $(list fedora.txt); do
+  [ "$pkg" = texlive-scheme-full ] && continue # left out of the image, being only big
+  installed "$pkg" || unavailable="$unavailable $pkg"
+done
+[ -z "$unavailable" ] || echo "  not in Fedora's repos or the COPRs:$unavailable"
+check "every package in common.txt and fedora.txt is available" '[ -z "$unavailable" ]'
+# Each app in flathub.txt is on Flathub, for this machine's architecture.
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flathub_apps="$(flatpak remote-ls flathub --app --columns=application)"
+notonflathub=""
+for app in $(list flathub.txt); do grep -qx "$app" <<<"$flathub_apps" || notonflathub="$notonflathub $app"; done
+[ -z "$notonflathub" ] || echo "  not on Flathub:$notonflathub"
+check "every app in flathub.txt is on Flathub" '[ -n "$flathub_apps" ] && [ -z "$notonflathub" ]'
+
+echo
 echo "======== starting point: Fedora KDE ========"
 check "Plasma's login screen is the display manager" '[ "$(display_manager)" = plasmalogin ]'
 
@@ -75,6 +96,14 @@ check "Plasma removed" '! installed plasma-workspace'
 install_both "from Hyprland alone"
 both_installed
 check "greetd stays, so the login screen doesn't change" '[ -z "$GREETER_CHANGED" ]'
+
+echo
+echo "======== removing fedora-remove.txt ========"
+dnf_remove "$DOTFILES_DIR/packages/fedora-remove.txt" >/dev/null
+leftover=""
+for pkg in $(list fedora-remove.txt); do rpm -q "$pkg" >/dev/null 2>&1 && leftover="$leftover $pkg"; done
+check "fedora-remove.txt's packages removed" '[ -z "$leftover" ]'
+both_installed
 
 echo
 if [ "$fails" -eq 0 ]; then echo "ALL PASSED"; else echo "$fails FAILED"; fi
