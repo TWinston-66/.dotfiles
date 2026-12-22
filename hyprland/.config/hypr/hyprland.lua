@@ -336,7 +336,7 @@ hl.config({
 ---------------
 
 -- Held keys repeat after 225 ms, 33 times a second (macOS's InitialKeyRepeat 15 and
--- KeyRepeat 2, as on KDE), and touchpads scroll naturally, as on the Mac.
+-- KeyRepeat 2, as on KDE), and touchpads scroll naturally, as on the Mac, at 0.8 of the default speed.
 hl.config({
     input = {
         kb_layout  = "us",
@@ -354,6 +354,7 @@ hl.config({
 
         touchpad = {
             natural_scroll = true,
+            scroll_factor  = 0.8,
         },
     },
 })
@@ -547,6 +548,14 @@ hl.window_rule({
     size  = { "monitor_w * 0.25", "monitor_w * 0.25 * 9 / 16" },
     move  = { "monitor_w - window_w - 20", "monitor_h - window_h - 20" },
     keep_aspect_ratio = true,
+})
+
+-- Trilium scrolls faster than other apps, so its touchpad speed is lower still. This
+-- replaces the scroll_factor set under input, rather than multiplying it.
+hl.window_rule({
+    name  = "trilium-scroll",
+    match = { class = "^trilium$" },
+    scroll_touchpad = 0.6,
 })
 
 local suppressMaximizeRule = hl.window_rule({
