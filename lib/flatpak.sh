@@ -2,11 +2,15 @@
 
 set -euo pipefail
 
-# Updates installed apps and runtimes and removes runtimes nothing uses any more.
+# Updates installed apps and runtimes and removes runtimes nothing uses any more, in the
+# system installation and in the user's own, which has the apps installed from a
+# .flatpakref (the *craft apps) and the runtimes they run on.
 flatpak_update() {
   log_step "Updating Flatpak apps"
   sudo flatpak update -y --noninteractive
   sudo flatpak uninstall -y --noninteractive --unused
+  flatpak update --user -y --noninteractive
+  flatpak uninstall --user -y --noninteractive --unused
 }
 
 # Installs from Flathub what a list of app IDs names and
