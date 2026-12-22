@@ -95,7 +95,7 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    icons for fuzzel, and checks `hyprland.lua` with Hyprland itself.
    Its keybindings are Hyprland's defaults, except Alt+Space for the menu (Apps first, which opens the launcher, then Capture,
    Notifications, Style, Settings, Update and Power, each its own list, and anything in any
-   of them, or any app, found by typing at the top; Escape goes back), Super+T for
+   of them, or any app, found by typing at the top, app names first; Escape goes back), Super+T for
    the terminal, Super+B for Firefox and Super+F for the file manager, plus Print for a
    screenshot of a region, marked up in Satty, Shift+Print to record the screen without sound
    to `~/Videos/Recordings` (again, or the red dot in Waybar, to stop), Super+L to lock, Super+Ctrl+arrows to

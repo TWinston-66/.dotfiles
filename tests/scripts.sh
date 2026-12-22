@@ -126,5 +126,37 @@ check "on, when it's on already, starts no second inhibitor" '[ "$(grep -c "^sys
 check "toggle turns it off again" '[ ! -e "$HOME/inhibited" ]'
 check "an unknown argument fails" '! "$BIN/stay-awake" sideways 2>/dev/null'
 
+echo "-- menu"
+# fuzzel counts the entry named in $HOME/pick once more, as picking it does; for a list
+# (--dmenu) it prints the first row's number. Picked commands are recorded, not run.
+stub pgrep 'exit 1'
+stub swaync-client ''
+stub busctl "echo 's \"balanced\"'"
+stub setsid ''
+stub fuzzel 'case "$*" in *--dmenu*) cat >/dev/null; echo 0; exit ;; *--cache*) ;; *) exit ;; esac
+while [ "$1" != --cache ]; do shift; done
+id="$(cat "$HOME/pick")"
+case "$id" in *" "*) id="› $id"; id="$(basename "$(grep -lF "${id// /$(printf "\u00a0")}" "${XDG_DATA_DIRS%%:*}"/applications/*.desktop)")" ;; esac
+[ -n "$id" ] || exit 1
+awk -F"|" -v id="$id" "\$1 == id { \$2++; found = 1 } { print \$1 \"|\" \$2 } END { if (!found) print id \"|1\" }" "$2" >"$2.new"
+mv "$2.new" "$2"'
+export XDG_CACHE_HOME="$HOME/cache"
+mkdir -p "$XDG_CACHE_HOME"
+pick() { : >"$calls"; echo "$1" >"$HOME/pick"; "$BIN/menu"; }
+echo "org.example.App.desktop|2" >"$XDG_CACHE_HOME/fuzzel"
+pick org.example.App.desktop
+check "opening an app counts in the launcher's counts, without the menu's own entries" \
+  '[ "$(cat "$XDG_CACHE_HOME/fuzzel")" = "org.example.App.desktop|3" ]'
+check "opening an app runs nothing else" '! grep -q "^setsid" "$calls"'
+pick "Sound mixer"
+check "picking something in a kind runs it" 'called "setsid -f sh -c pavucontrol"'
+pick menu-0.desktop
+check "picking Apps opens the launcher" 'called "fuzzel --config $HOME/.config/fuzzel/fuzzel.ini"'
+pick menu-1.desktop
+check "picking a kind opens its list" 'grep -q "^fuzzel --dmenu .*Capture" "$calls" && called "setsid -f sh -c $HOME/.local/bin/screenshot"'
+pick ""
+check "Escape does nothing" '! grep -q "^setsid" "$calls"'
+check "the launcher's counts are kept throughout" '[ "$(cat "$XDG_CACHE_HOME/fuzzel")" = "org.example.App.desktop|3" ]'
+
 [ "$fails" -eq 0 ] && echo "ALL PASSED" || echo "$fails FAILED"
 exit "$fails"
