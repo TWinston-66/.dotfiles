@@ -104,7 +104,11 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    with Alt held to go further back, Shift+Tab forward). Beside the workspaces, Waybar has buttons for do
    not disturb, the night light (hyprsunset), the notification list, which slides in from
    the right as on macOS (also Super+N), and a coffee cup that keeps the screens from
-   locking or turning off, then a mark that's there only while Caps Lock is on. A red light shows while an app uses the mic or captures the
+   locking or turning off, then a count of dnf and Flatpak updates while there are any (click
+   to upgrade with `dotfiles.sh` in a terminal) and a mark that's there only while Caps Lock is on.
+   When a network wants you to sign in to a captive portal first, a notification and a yellow
+   button in Waybar open its sign-in page. Hovering the power profile shows the battery's
+   health: how much it holds against new, its cycles, charging mode, temperature and age. A red light shows while an app uses the mic or captures the
    screen, and the sound island adds a red crossed-out mic while the mic is muted
    (middle-click toggles it). While anything plays, an island before the tray shows what
    (click to pause, scroll to skip, right-click for another player). Each workspace button shows an icon for each window on it. The
@@ -115,8 +119,9 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    right-clicking the battery opens the power menu. Critical notifications warn at 20%, 10% and
    5% battery, before UPower turns the laptop off at 2%. Critical notifications play a sound,
    as do plugging in and unplugging (from Plasma's Ocean theme); others stay silent.
-   Closing the lid with another screen plugged in turns the laptop's panel off, and opening
-   it brings the panel back.
+   With another screen plugged in, workspaces 1-5 stay on the laptop's panel and 6-10 on the
+   other screen (Super+0 is 10), all of them there even when empty. Closing the lid with
+   another screen plugged in turns the laptop's panel off, and opening it brings the panel back.
 
 ## Configs
 
@@ -128,7 +133,7 @@ alone, holds Ghostty's smaller font size and Hyprland's scale for the MacBook's 
 are in the `fedora` package, and the `kde` and `hyprland` packages are linked too (Plasma's
 login script that clears the variables Hyprland leaves in systemd's environment, Hyprland's
 config, Waybar, swaync, fuzzel, hyprlock, hypridle, gowall's Gruvbox theme, and the screenshot, power menu,
-sound output, night light and wallpaper scripts). Pictures in `~/Pictures/Wallpapers` (the ones in
+sound output, night light, wallpaper, updates and captive-portal scripts). Pictures in `~/Pictures/Wallpapers` (the ones in
 `hyprland/Pictures/Wallpapers` are linked there, so every machine has them) take
 turns as the wallpaper and lock screen, a new one each login, drawn by awww, which grows
 the next one out from the cursor when Waybar's wallpaper button is clicked. gowall

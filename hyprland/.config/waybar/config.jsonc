@@ -1,7 +1,8 @@
 // The bar along the top, in islands: workspaces and the actions on the left (do not
 // disturb, the night light, the notification list, staying awake, the next wallpaper and,
-// while it's on, Caps Lock),
-// the 24-hour clock in the middle, and on the right a red dot while recording the screen, a red light while the mic or screen is in use, what's playing (while anything is), the system tray (Tailscale, network,
+// while there are any, updates, and while it's on, Caps Lock),
+// the 24-hour clock in the middle, and on the right a sign-in button while the network is
+// behind a captive portal, a red dot while recording the screen, a red light while the mic or screen is in use, what's playing (while anything is), the system tray (Tailscale, network,
 // Bluetooth, Solaar), sound, brightness, the power profile and the battery with its percentage. Right-clicking the sound picks the
 // output, and right-clicking the battery opens the power menu.
 {
@@ -16,7 +17,7 @@
 
   "modules-left": ["hyprland/workspaces", "group/actions"],
   "modules-center": ["clock"],
-  "modules-right": ["custom/recording", "privacy", "mpris", "tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
+  "modules-right": ["custom/portal", "custom/recording", "privacy", "mpris", "tray", "pulseaudio", "backlight", "custom/power-profile", "battery"],
 
   // Each workspace's number, then an icon for each window on it (a plain window for apps not
   // named here), so a full workspace says what's on it.
@@ -51,7 +52,7 @@
   // Each fills with its colour while it's on, but for the wallpaper button, which only acts.
   "group/actions": {
     "orientation": "inherit",
-    "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "idle_inhibitor", "custom/wallpaper", "custom/capslock"]
+    "modules": ["custom/dnd", "custom/nightlight", "custom/notifications", "idle_inhibitor", "custom/wallpaper", "custom/updates", "custom/capslock"]
   },
   // swaync's state, which it sends whenever it changes: dnd- in front while do not disturb
   // is on, and -notification at the end while there's any to read.
@@ -105,6 +106,16 @@
     "on-click": "$HOME/.local/bin/wallpaper next",
     "on-click-right": "$HOME/.local/bin/wallpaper gruvbox"
   },
+  // How many updates dnf and Flatpak have, only while there are any; hovering lists them, and
+  // clicking upgrades with dotfiles.sh in a terminal. The updates script looks every hour,
+  // and again when signalled 12 (as it does once the upgrade is done).
+  "custom/updates": {
+    "exec": "$HOME/.local/bin/updates",
+    "return-type": "json",
+    "interval": 3600,
+    "signal": 12,
+    "on-click": "$HOME/.local/bin/updates run"
+  },
   // A filled mark only while Caps Lock is on, and nothing while it's off. Hyprland signals 11
   // when the key is let go, as Waybar can't read the keyboard itself without the input group.
   "custom/capslock": {
@@ -116,6 +127,16 @@
   "clock": {
     "format": "{:%a %b %d  %H:%M}",
     "tooltip-format": "<tt>{calendar}</tt>"
+  },
+  // A sign-in button only while the network wants you to sign in to a captive portal before
+  // it lets you online; clicking opens the sign-in page. The captive-portal script, which
+  // Hyprland starts watching NetworkManager, signals 13 when that changes.
+  "custom/portal": {
+    "exec": "$HOME/.local/bin/captive-portal status",
+    "return-type": "json",
+    "interval": "once",
+    "signal": 13,
+    "on-click": "$HOME/.local/bin/captive-portal open"
   },
   // A red dot while the record script records the screen (Shift+Print), which signals 10
   // when it starts and stops; clicking it stops and saves the recording.

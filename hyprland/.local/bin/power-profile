@@ -23,7 +23,8 @@ if [ "${1:-}" = next ]; then
   exit 0
 fi
 
-read_file() { local v; read -r v <"$1" 2>/dev/null && printf '%s' "$v"; }
+# A sysfs value, or nothing if this machine doesn't have it.
+read_file() { local v=""; read -r v <"$1" 2>/dev/null; printf '%s' "$v"; }
 
 hwmon() { # The hwmon directory with this name; their numbers change from boot to boot.
   local d
@@ -83,8 +84,41 @@ if [ "$status" = Discharging ]; then
       }' "$log")
   done
 fi
+# The battery itself: how much it holds now against when it was new (in watt-hours, at its
+# nominal voltage), how many times it's been through a full charge, what the firmware makes
+# of it, how old and warm it is, and how the firmware charges it.
 health=$(awk -v f="$full" -v d="$design" 'BEGIN{printf "%d", 100*f/d}')
 cycles=$(read_file $bat/cycle_count)
+condition=$(read_file $bat/health)
+nominal=$(read_file $bat/voltage_min_design)
+holds=""
+if [ -n "$nominal" ]; then
+  holds=$(awk -v f="$full" -v d="$design" -v v="$nominal" 'BEGIN{printf "%.1f of %.1f Wh new", f*v/1e12, d*v/1e12}')
+fi
+temp_bat=$(read_file $bat/temp) # tenths of a degree
+made=""
+year=$(read_file $bat/manufacture_year)
+if [ -n "$year" ]; then
+  month=$(read_file $bat/manufacture_month)
+  made=$(date -d "$year-${month:-1}-1" +'%B %Y' 2>/dev/null || true)
+  months=$(( ($(date +%Y) - year) * 12 + 10#$(date +%m) - ${month:-1} ))
+  [ -n "$made" ] && made="$made, $((months / 12))y $((months % 12))m old"
+fi
+# The charging mode is the one in brackets. Dell's Adaptive learns when it's usually
+# unplugged and keeps it lower until then; Custom stops between the two thresholds.
+mode=$(sed -n 's/.*\[\([^]]*\)\].*/\1/p' $bat/charge_types 2>/dev/null || true)
+case "$mode" in
+  Adaptive) charging="Adaptive, from how it's used" ;;
+  Standard) charging="Standard, to 100%" ;;
+  Fast) charging="Fast (ExpressCharge)" ;;
+  Trickle) charging="Mostly on AC, kept lower" ;;
+  Custom) charging="Custom, $(read_file $bat/charge_control_start_threshold)–$(read_file $bat/charge_control_end_threshold)%" ;;
+  "")
+    end=$(read_file $bat/charge_control_end_threshold)
+    charging=${end:+"Stops at $end%"}
+    ;;
+  *) charging=$mode ;;
+esac
 case "$status" in
   Discharging) draw="$watts W from battery" ;;
   Charging) draw="$watts W charging" ;;
@@ -124,7 +158,13 @@ tooltip=$(
   row "Draw" "$draw"
   row "Battery" "$capacity%${remaining:+, $remaining}"
   [ -n "$unplugged" ] && row "Unplugged" "$unplugged"
-  row "Health" "$health% of design, $cycles cycles"
+  section "#d8a657" "Battery health"
+  row "Health" "$health%${condition:+ ($condition)}"
+  [ -n "$holds" ] && row "Holds" "$holds"
+  [ -n "$cycles" ] && row "Cycles" "$cycles"
+  [ -n "$charging" ] && row "Charging" "$charging"
+  [ -n "$temp_bat" ] && row "Temp" "$(awk -v t="$temp_bat" 'BEGIN{printf "%.1f°C", t/10}')"
+  [ -n "$made" ] && row "Made" "$made"
   section "#7daea3" "Processor"
   row "Usage" "$usage%"
   row "Clock" "$avg_mhz MHz avg, $max_mhz max"

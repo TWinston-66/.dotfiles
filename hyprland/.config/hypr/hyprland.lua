@@ -26,15 +26,24 @@ hl.monitor({
     scale    = 1,
 })
 
+-- And where it is too small: the 32" Samsung 4K, which Hyprland leaves at 1, at 4/3 so it
+-- looks like 2880x1620, a little roomier than the 2560x1440 macOS runs it at.
+hl.monitor({
+    output   = "desc:Samsung Electric Company U32R59x HNAWC03335",
+    mode     = "preferred",
+    position = "auto",
+    scale    = 4 / 3,
+})
+
 -- What differs by machine, from the asahi package (the MacBook's panel), if it's linked.
 local machine = os.getenv("HOME") .. "/.config/hypr/machine.lua"
 if io.open(machine) then dofile(machine) end
 
 -- Closing the lid with another screen plugged in turns the laptop's panel off, moving its
 -- workspaces to the other screen, and logind doesn't sleep while docked. Opening the lid,
--- or unplugging the last other screen while it's shut, reloads the config, which puts the
--- panel back as the rules above have it. Plugging a screen in with the lid shut turns the
--- panel off then. The lid's state at a reload comes from ACPI, which the x86 laptop has.
+-- or plugging a screen in or unplugging one, reloads the config, which puts the panel back
+-- as the rules above have it, or leaves it off if the lid is shut and another screen is
+-- there. The lid's state at a reload comes from ACPI, which the x86 laptop has.
 local panel = "eDP-1"
 local lidClosed = false
 local acpi = io.popen("cat /proc/acpi/button/lid/*/state 2>/dev/null")
@@ -57,6 +66,42 @@ local function panelOffIfShut()
 end
 panelOffIfShut()
 
+-- With the panel open and another screen plugged in, the workspaces are split between them
+-- and stay put: 1-5 on the panel and 6-10 on the other screen (Super+0 is 10), each there
+-- from the start, empty or not, so Waybar shows the same five on each screen. Super and a
+-- number goes to the screen that workspace is on. With the panel alone, or shut, they come
+-- and go on whatever screen there is, as before.
+local function splitWorkspaces()
+    if lidClosed then return end
+    local other = nil
+    for _, m in ipairs(hl.get_monitors()) do
+        if m.name ~= panel then other = m.name break end
+    end
+    if not other or not hl.get_monitor(panel) then return end
+    for i = 1, 10 do
+        hl.workspace_rule({
+            workspace  = tostring(i),
+            monitor    = i <= 5 and panel or other,
+            default    = i == 1 or i == 6,
+            persistent = true,
+        })
+    end
+    -- Workspaces already open on the wrong screen move to their own, a moment after the
+    -- config has loaded, as dispatchers aren't run while it loads.
+    hl.timer(function ()
+        for _, w in ipairs(hl.get_workspaces()) do
+            local id = w.id
+            if id and id >= 1 and id <= 10 then
+                local screen = id <= 5 and panel or other
+                if not w.monitor or w.monitor.name ~= screen then
+                    pcall(hl.dispatch, hl.dsp.workspace.move({ workspace = id, monitor = screen }))
+                end
+            end
+        end
+    end, { timeout = 100, type = "oneshot" })
+end
+splitWorkspaces()
+
 hl.bind("switch:on:Lid Switch", function ()
     lidClosed = true
     panelOffIfShut()
@@ -65,13 +110,14 @@ hl.bind("switch:off:Lid Switch", function ()
     lidClosed = false
     hl.exec_cmd("hyprctl reload")
 end, { locked = true })
+-- Plugging another screen in or unplugging it reloads the config, which turns the panel
+-- off if it's shut and splits the workspaces, or stops splitting them, for the screens
+-- there are now. The panel itself going off or on (as a reload does) doesn't count.
 hl.on("monitor.added", function (m)
-    if not m or m.name ~= panel then panelOffIfShut() end
+    if not m or m.name ~= panel then hl.exec_cmd("hyprctl reload") end
 end)
 hl.on("monitor.removed", function (m)
-    if (not m or m.name ~= panel) and lidClosed and not otherScreens() then
-        hl.exec_cmd("hyprctl reload")
-    end
+    if not m or m.name ~= panel then hl.exec_cmd("hyprctl reload") end
 end)
 
 
@@ -114,6 +160,9 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("wl-clip-persist --clipboard regular")
     -- Critical notifications at 20%, 10% and 5% battery, before UPower turns it off at 2%.
     hl.exec_cmd("$HOME/.local/bin/battery-warn")
+    -- A notification, and a button in Waybar, when the network wants you to sign in to a
+    -- captive portal (hotel or café Wi-Fi) before it lets you online.
+    hl.exec_cmd("$HOME/.local/bin/captive-portal watch")
     hl.exec_cmd("waybar")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("nm-applet --indicator")

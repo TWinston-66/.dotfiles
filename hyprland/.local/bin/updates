@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+
+# Waybar's update mark, in the actions island: there only while dnf or Flatpak has updates,
+# with how many of each when hovered. dnf reads the metadata the system already has (from
+# dnf-makecache.timer, every three hours, or the last upgrade) rather than downloading its
+# own; Flatpak asks Flathub. Waybar looks again every hour, and when signalled 12.
+# `updates run` upgrades everything with dotfiles.sh in a terminal, then has Waybar look again.
+
+set -uo pipefail
+
+if [ "${1:-}" = run ]; then
+  dotfiles="${DOTFILES_DIR:-$HOME/.dotfiles}"
+  exec ghostty --title="Updates" -e bash -c "
+    \"$dotfiles/dotfiles.sh\"
+    pkill -RTMIN+12 -x waybar
+    read -rsn1 -p $'\nDone. Press any key to close.'"
+fi
+
+# dnf lists one package to a line (name.arch, version, repository), and leaves out
+# whatever it's obsoleting under its own heading.
+mapfile -t rpms < <(dnf check-update --quiet --cacheonly 2>/dev/null |
+  awk 'NF == 3 && $1 ~ /\./ { sub(/\.[^.]+$/, "", $1); print $1 }' | sort -u)
+# The same runtime can be listed once for the system and once for the user.
+mapfile -t flatpaks < <(flatpak remote-ls --updates --columns=name 2>/dev/null | sort -u)
+
+n=$(( ${#rpms[@]} + ${#flatpaks[@]} ))
+if [ "$n" -eq 0 ]; then
+  echo '{"text": ""}'
+  exit 0
+fi
+
+list() { # The first few names, and how many more.
+  local shown=("${@:1:8}")
+  printf '  %s\n' "${shown[@]}"
+  [ "$#" -gt 8 ] && printf '  and %d more\n' $(( $# - 8 ))
+}
+
+tooltip=$(
+  printf '<b>%d update%s</b>\n' "$n" "$([ "$n" -eq 1 ] || echo s)"
+  if [ "${#rpms[@]}" -gt 0 ]; then printf '\ndnf: %d\n' "${#rpms[@]}"; list "${rpms[@]}"; fi
+  if [ "${#flatpaks[@]}" -gt 0 ]; then printf '\nFlatpak: %d\n' "${#flatpaks[@]}"; list "${flatpaks[@]}"; fi
+  printf '\nClick to update with dotfiles.sh'
+)
+
+jq -cn --arg text "󰚰 $n" --arg tooltip "$tooltip" '{text: $text, tooltip: $tooltip, class: "available"}'

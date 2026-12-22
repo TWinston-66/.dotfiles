@@ -15,6 +15,7 @@ window#waybar {
 #workspaces,
 #actions,
 #clock,
+#custom-portal,
 #custom-recording,
 #privacy,
 #mpris,
@@ -64,6 +65,7 @@ window#waybar {
 #custom-notifications,
 #idle_inhibitor,
 #custom-wallpaper,
+#custom-updates,
 #custom-capslock {
   padding: 0 7px;
   margin: 3px 1px;
@@ -99,6 +101,12 @@ window#waybar {
   background: #89b482;
 }
 
+/* Only there while there are updates, so always filled, in green. */
+#custom-updates {
+  color: #282828;
+  background: #a9b665;
+}
+
 /* Only there while Caps Lock is on, so always filled, in the blue accent. */
 #custom-capslock {
   color: #282828;
@@ -113,6 +121,13 @@ window#waybar {
 
 #tray {
   border-color: #7c6f64;
+}
+
+/* Behind a captive portal: a filled yellow button, to be clicked. */
+#custom-portal {
+  color: #282828;
+  background: #d8a657;
+  border-color: #d8a657;
 }
 
 /* Recording the screen: a red dot in a red outline. */
