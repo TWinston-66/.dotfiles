@@ -79,6 +79,7 @@ setup_fedora() {
   install_starship
   install_go_tools
   install_zed
+  install_artcraft_launcher
   install_nerd_symbols
   install_gruvbox_icons
   install_claude_code

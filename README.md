@@ -73,8 +73,8 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    OneDrive comes from Fedora's `onedrive` (abraunegg's client) and syncs `~/OneDrive` on
    both desktops once you've signed in (`onedrive`, then a re-run starts its user unit).
 2. Installs what Fedora doesn't package from upstream: starship, lazygit, lazydocker,
-   sesh, gitmux, Zed, the Symbols Nerd Font, the Gruvbox Plus icons, Claude Code, pi,
-   Criterion, credentialsd for passkeys in Firefox, LibrePods for AirPods (with BlueZ's
+   sesh, gitmux, Zed, the ArtCraft Launcher, the Symbols Nerd Font, the Gruvbox Plus icons,
+   Claude Code, pi, Criterion, credentialsd for passkeys in Firefox, LibrePods for AirPods (with BlueZ's
    experimental interfaces on, so it notices them nearby), gowall, and for Hyprland, awww.
    The Capitaine cursors in Gruvbox are the cursor on both desktops.
 3. Installs the udev rule that lets Chromium reach the keyboard for VIA.

@@ -3,8 +3,9 @@
 set -euo pipefail
 
 # Updates installed apps and runtimes and removes runtimes nothing uses any more, in the
-# system installation and in the user's own, which has the apps installed from a
-# .flatpakref (the *craft apps) and the runtimes they run on.
+# system installation and in the user's own, which has the *craft apps and the runtimes they
+# run on. Only the runtimes update here: the apps came from downloaded .flatpak files, which
+# leave nowhere to update from, so the ArtCraft Launcher updates them.
 flatpak_update() {
   log_step "Updating Flatpak apps"
   sudo flatpak update -y --noninteractive

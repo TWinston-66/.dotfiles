@@ -30,7 +30,7 @@ cask "telegram"
 cask "discord"
 cask "docker-desktop"
 cask "iina"
-cask "lightcraft" # photo library and raw developer
+cask "artcraft-launcher" # installs and updates the *craft apps; an RPM on Fedora
 cask "stremio"
 cask "firefox"
 cask "tor-browser"

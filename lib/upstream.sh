@@ -59,6 +59,31 @@ install_zed() {
   curl -fsSL https://zed.dev/install.sh | sh >/dev/null
 }
 
+# The ArtCraft Launcher, which installs and updates the *craft apps, from the RPM on its
+# latest GitHub release, checked against the release's checksums. It updates itself from
+# here on. The Flatpak counts as installed too, so a machine that has it doesn't get both.
+install_artcraft_launcher() {
+  local repo="https://github.com/storytold/craft-launcher/releases" tag rpm tmp
+
+  if rpm -q artcraft-launcher >/dev/null 2>&1 ||
+    flatpak info ai.storyteller.artcraft-launcher >/dev/null 2>&1; then
+    log_info "ArtCraft Launcher already installed"
+    return
+  fi
+
+  log_step "Installing ArtCraft Launcher"
+  # The latest release redirects to its tag, which the RPM's name has in it.
+  tag="$(curl -fsSL -o /dev/null -w '%{url_effective}' "$repo/latest")"
+  tag="${tag##*/}"
+  rpm="artcraft-launcher-${tag#v}-linux-$(uname -m).rpm"
+  tmp="$(mktemp -d)"
+  curl -fsSL -o "$tmp/$rpm" "$repo/download/$tag/$rpm"
+  curl -fsSL -o "$tmp/SHA256SUMS.txt" "$repo/download/$tag/SHA256SUMS.txt"
+  (cd "$tmp" && sha256sum --check --ignore-missing --quiet SHA256SUMS.txt)
+  sudo dnf install -y "$tmp/$rpm"
+  rm -rf "$tmp"
+}
+
 # Icons in Zed's terminal, which falls back to this font (settings.json). Ghostty has its own.
 install_nerd_symbols() {
   local dir="$HOME/.local/share/fonts/NerdFontsSymbolsOnly"
