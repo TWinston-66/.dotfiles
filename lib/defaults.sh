@@ -61,7 +61,7 @@ defaults write NSGlobalDomain com.apple.trackpad.forceClick -bool false
 
 # Tracking and scroll speed
 defaults write NSGlobalDomain com.apple.trackpad.scaling -float 1.5
-defaults write NSGlobalDomain com.apple.mouse.scaling -float 2.5
+defaults write NSGlobalDomain com.apple.mouse.scaling -float 1.5
 defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5
 
 # Two-finger secondary click, corner click off (both trackpad domains)
@@ -118,7 +118,7 @@ defaults write com.apple.finder AppleShowAllFiles -bool true # show dotfiles in 
 defaults write NSGlobalDomain AppleShowAllExtensions -bool true # Show extensions
 defaults write com.apple.finder ShowPathbar -bool true
 defaults write com.apple.finder ShowStatusBar -bool true
-defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv" # list view default
+defaults write com.apple.finder FXPreferredViewStyle -string "icnv" # icon view default
 defaults write com.apple.finder _FXSortFoldersFirst -bool true
 defaults write com.apple.finder FXDefaultSearchScope -string "SCcf" # search current dir
 defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
@@ -169,7 +169,7 @@ defaults write com.apple.controlcenter "NSStatusItem VisibleCC Sound"      -bool
 defaults write com.apple.controlcenter "NSStatusItem VisibleCC Bluetooth"  -bool true
 defaults write com.apple.controlcenter "NSStatusItem VisibleCC FocusModes" -bool false
 defaults write com.apple.controlcenter "NSStatusItem VisibleCC NowPlaying" -bool false
-defaults write com.apple.Siri StatusMenuVisible -bool true
+defaults write com.apple.Siri StatusMenuVisible -bool false
 defaults -currentHost write com.apple.controlcenter Weather -int 2
 
 #### DOCK ####
@@ -218,6 +218,7 @@ if command -v dockutil >/dev/null 2>&1; then
     "/Applications/OnyX.app"
     "/System/Applications/Siri AI.app"
     "/Applications/Claude.app"
+    "/Applications/Claude Duet.app"
     "/Applications/Gemini.app"
   )
 
