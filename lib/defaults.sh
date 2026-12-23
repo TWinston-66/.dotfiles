@@ -14,7 +14,8 @@ else
   echo "         System Settings > Privacy & Security > Full Disk Access, then re-run." >&2
 fi
 
-sudo nvram SystemAudioVolume=" " # Disable boot sound
+# No startup chime. Apple Silicon reads StartupMute; the old SystemAudioVolume does nothing there.
+sudo nvram StartupMute=%01
 
 ### APPEARANCE ###
 osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
@@ -148,7 +149,12 @@ chflags nohidden "$HOME/Library" || true
 
 ### SCREENSHOTS ###
 mkdir -p "$HOME/Documents/Screenshots"
-defaults write com.apple.screencapture location -string "$HOME/Documents/Screenshots"
+# macOS reads a folder for each of screenshots and recordings; the old "location" key is ignored
+defaults write com.apple.screencapture location-screenshot -string "$HOME/Documents/Screenshots"
+defaults write com.apple.screencapture location-screenrecording -string "$HOME/Documents/Screenshots"
+defaults write com.apple.screencapture target-screenshot -string "file"
+defaults write com.apple.screencapture target-screenrecording -string "file"
+defaults delete com.apple.screencapture location 2>/dev/null || true
 defaults write com.apple.screencapture type -string "png"
 defaults write com.apple.screencapture name -string "shot"
 defaults write com.apple.screencapture include-date -bool true
