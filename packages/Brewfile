@@ -24,10 +24,13 @@ cask "ghostty"
 cask "font-symbols-only-nerd-font" # icons in Zed's terminal; Ghostty has its own
 cask "tailscale-app"
 cask "cryptomator"
+cask "onedrive" # abraunegg's onedrive on Fedora
 cask "trilium-notes" # Flathub on Fedora
 cask "drawio"
 cask "telegram"
 cask "discord"
+cask "microsoft-teams"
+cask "zoom"
 cask "docker-desktop"
 cask "iina"
 cask "artcraft-launcher" # installs and updates the *craft apps; an RPM on Fedora
@@ -40,6 +43,8 @@ cask "rectangle"
 cask "stats" # menu bar system monitor
 cask "etcher"
 cask "claude"
+cask "claude-duet"
+cask "ollama-app" # local models; the ollama CLI comes with it
 cask "antigravity-cli"
 cask "google-gemini"
 cask "logi-options+"
