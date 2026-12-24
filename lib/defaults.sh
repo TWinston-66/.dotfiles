@@ -87,11 +87,39 @@ if [ "$UNIVERSALACCESS_WRITABLE" -eq 1 ]; then
 fi
 
 ### WINDOW MANAGEMENT ###
-# Native edge-drag tiling off — it fights Rectangle for the same gestures
-defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool false
-defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool false
+# Dragging a window to a screen edge tiles it, and to the menu bar fills the screen
+defaults write com.apple.WindowManager EnableTilingByEdgeDrag -bool true
+defaults write com.apple.WindowManager EnableTopTilingByEdgeDrag -bool true
 defaults write com.apple.WindowManager EnableTilingOptionAccelerator -bool false
 defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+
+# Tiling shortcuts (Keyboard Shortcuts > Windows in System Settings), on the keys Rectangle had,
+# but for fill and return to previous size: those were Return and Delete, which do nothing here.
+# Arguments: hotkey ID, character (65535 = none), key code, modifiers. Modifiers add up:
+# Shift 0x20000, Control 0x40000, Option 0x80000, Command 0x100000, and 0x800000 for arrow keys.
+_hotkey() {
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$1" \
+    "<dict><key>enabled</key><true/><key>value</key><dict><key>type</key><string>standard</string><key>parameters</key><array><integer>$2</integer><integer>$3</integer><integer>$(($4))</integer></array></dict></dict>"
+}
+_hotkey 237 102 3 0xC0000       # fill: Ctrl-Opt-F
+_hotkey 238 99 8 0x180000       # center: Opt-Cmd-C
+_hotkey 239 114 15 0xC0000      # return to previous size: Ctrl-Opt-R
+_hotkey 240 65535 123 0x8C0000  # left half: Ctrl-Opt-Left
+_hotkey 241 65535 124 0x8C0000  # right half: Ctrl-Opt-Right
+_hotkey 242 65535 126 0x8C0000  # top half: Ctrl-Opt-Up
+_hotkey 243 65535 125 0x8C0000  # bottom half: Ctrl-Opt-Down
+_hotkey 244 65535 123 0x8E0000  # top left: Ctrl-Opt-Shift-Left
+_hotkey 245 65535 124 0x8E0000  # top right: Ctrl-Opt-Shift-Right
+_hotkey 246 65535 126 0x8E0000  # bottom left: Ctrl-Opt-Shift-Up
+_hotkey 247 65535 125 0x8E0000  # bottom right: Ctrl-Opt-Shift-Down
+unset -f _hotkey
+# Off: macOS's hidden "arrange" shortcuts, which hold Ctrl-Opt-Shift-arrows by default
+for _id in 252 253 254 255; do
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add "$_id" "<dict><key>enabled</key><false/></dict>"
+done
+unset _id
+# Apply the shortcuts without logging out
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u || true
 
 # Clicking the wallpaper moves windows aside to show the desktop
 defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool true
@@ -263,23 +291,6 @@ defaults write net.sourceforge.skim-app.skim SKAutoReloadFileUpdate -bool true
 defaults write net.sourceforge.skim-app.skim SKTeXEditorPreset -string ""
 defaults write net.sourceforge.skim-app.skim SKTeXEditorCommand -string "/opt/homebrew/bin/zed"
 defaults write net.sourceforge.skim-app.skim SKTeXEditorArguments -string '"%file":%line'
-
-### RECTANGLE ###
-# Rectangle imports this file on launch (after a confirm dialog), then renames it
-# and refuses symlinks — so copy, don't stow. Only re-import when the repo copy changes.
-_rectangle_dir="$HOME/Library/Application Support/Rectangle"
-_rectangle_src="$DOTFILES_DIR/rectangle/RectangleConfig.json"
-_rectangle_sum="$(shasum -a 256 "$_rectangle_src" | cut -d' ' -f1)"
-if [ "$(cat "$_rectangle_dir/.dotfiles-imported" 2>/dev/null)" != "$_rectangle_sum" ]; then
-  mkdir -p "$_rectangle_dir"
-  cp "$_rectangle_src" "$_rectangle_dir/RectangleConfig.json"
-  echo "$_rectangle_sum" > "$_rectangle_dir/.dotfiles-imported"
-  killall Rectangle >/dev/null 2>&1 || true
-  sleep 1
-  echo "NOTE: click Apply in the Rectangle dialog that is about to appear" >&2
-  open -a Rectangle >/dev/null 2>&1 || true
-fi
-unset _rectangle_dir _rectangle_src _rectangle_sum
 
 ### RESTART AFFECTED SERVICES ###
 for _app in Finder Dock SystemUIServer ControlCenter; do

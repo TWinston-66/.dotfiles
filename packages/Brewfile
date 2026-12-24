@@ -39,7 +39,6 @@ cask "firefox"
 cask "tor-browser"
 cask "transmission"
 cask "ungoogled-chromium" # VIA keyboard config (WebHID)
-cask "rectangle"
 cask "stats" # menu bar system monitor
 cask "etcher"
 cask "claude"

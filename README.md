@@ -140,9 +140,9 @@ sound output, night light, wallpaper, updates and captive-portal scripts). Pictu
 turns as the wallpaper and lock screen, a new one each login, drawn by awww, which grows
 the next one out from the cursor when Waybar's wallpaper button is clicked. gowall
 recolours each to Gruvbox Material (kept in `~/.cache/wallpapers`); right-clicking the
-button turns that off or on. Rectangle's config is copied in rather than linked, since Rectangle
-imports and renames its file; KDE's settings are written with `kwriteconfig6` for the same
-reason.
+button turns that off or on. KDE's settings are written with `kwriteconfig6` rather
+than linked, since KDE rewrites its own files. macOS tiles windows itself, with mostly
+Rectangle's shortcuts, which `lib/defaults.sh` sets.
 
 ## Update
 
