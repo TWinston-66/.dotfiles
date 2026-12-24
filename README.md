@@ -48,8 +48,9 @@ This clones the repo to `~/.dotfiles` (override with `DOTFILES_DIR`) and runs
 
 1. Installs the Xcode Command Line Tools, Homebrew, `packages/Brewfile` and `packages/common.txt`, plus Claude Code and pi,
    and upgrades what Homebrew already has.
-2. Copies the SSH key from the drive labelled `DB`, if it's plugged in, and links the
-   configs with Stow.
+2. Copies the SSH key from the drive labelled `DB`, if it's plugged in, trusts GitHub's
+   published host keys, asks once for the key's passphrase (the keychain keeps it), and links
+   the configs with Stow.
 3. Installs tmux's plugins.
 4. Sets zsh as the login shell.
 5. Applies system defaults, the display layout and Touch ID for `sudo`.
@@ -78,8 +79,8 @@ Fedora KDE is the starting point, and Hyprland is installed beside Plasma.
    experimental interfaces on, so it notices them nearby), gowall, and for Hyprland, awww.
    The Capitaine cursors in Gruvbox are the cursor on both desktops.
 3. Installs the udev rule that lets Chromium reach the keyboard for VIA.
-4. Copies the SSH key from the drive labelled `DB`, if it's plugged in, links the configs
-   with Stow, installs tmux's plugins and sets zsh as the login shell. Apps you never open
+4. Copies the SSH key from the drive labelled `DB`, if it's plugged in, trusts GitHub's
+   published host keys, links the configs with Stow, installs tmux's plugins and sets zsh as the login shell. Apps you never open
    from a launcher (TeX Live's viewers, crash reporters, LibreOffice Math and Draw and a
    few more) are hidden from it, though they still open their files.
 5. Sets the Gruvbox theme for GTK apps on both desktops (adw-gtk3, coloured by a stowed

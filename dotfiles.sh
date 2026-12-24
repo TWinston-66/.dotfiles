@@ -53,6 +53,8 @@ setup_macos() {
 
   install_packages
   install_ssh_key
+  trust_github_host
+  unlock_ssh_key
   stow_packages
 
   install_tpm
@@ -91,6 +93,7 @@ setup_fedora() {
   install_capitaine_cursors
   bluez_experimental
   install_ssh_key
+  trust_github_host
   stow_packages
   launcher_hide
   tailscale_setup
