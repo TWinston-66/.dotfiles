@@ -34,7 +34,7 @@ main() {
 # ID_LIKE, and is set up as Fedora, plus the asahi package (DOTFILES_ASAHI).
 detect_os() {
   local ids
-  ids=" $( (. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}") 2>/dev/null) "
+  ids=" $( (. /etc/os-release && echo "${ID:-} ${ID_LIKE:-}") 2>/dev/null || true) "
   if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
     DOTFILES_OS=macos
   elif [ "$(uname -s)" = Linux ] && case "$ids" in *" fedora "* | " fedora-asahi-"*) true ;; *) false ;; esac; then
