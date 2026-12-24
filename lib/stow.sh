@@ -32,7 +32,7 @@ stow_packages() {
         log_info "Removed ${link#"$HOME"/}, a link to a file no longer in the repo"
         ;;
       esac
-    done < <(find "$HOME/$dir" -maxdepth 1 -xtype l)
+    done < <(find "$HOME/$dir" -maxdepth 1 -type l ! -exec test -e {} \; -print) # macOS's find has no -xtype
   done < <(for pkg in "${DOTFILES_STOW_PACKAGES[@]}" macos fedora asahi kde hyprland; do
     [ -d "$DOTFILES_DIR/$pkg" ] || continue
     (cd "$DOTFILES_DIR/$pkg" && find . -type d)
