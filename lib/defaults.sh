@@ -61,7 +61,7 @@ defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadThreeF
 defaults write NSGlobalDomain com.apple.trackpad.forceClick -bool false
 
 # Tracking and scroll speed
-defaults write NSGlobalDomain com.apple.trackpad.scaling -float 1.5
+defaults write NSGlobalDomain com.apple.trackpad.scaling -float 1.0
 defaults write NSGlobalDomain com.apple.mouse.scaling -float 1.5
 defaults write NSGlobalDomain com.apple.scrollwheel.scaling -float 0.5
 
